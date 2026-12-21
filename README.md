@@ -1,2 +1,2 @@
-# GEOSCROLL
+# GeoFlash
 Scroll géopolitique
