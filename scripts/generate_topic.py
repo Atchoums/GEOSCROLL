@@ -83,20 +83,26 @@ Réponds UNIQUEMENT avec un objet JSON valide (sans texte autour, sans balises m
 }}
 """
 
-# 3. Appel à l'API Gemini (aucune dépendance externe requise, uniquement stdlib Python)
-url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={API_KEY}"
+# 3. Appel à l'API Gemini Interactions (aucune dépendance externe requise)
+url = "https://generativelanguage.googleapis.com/v1beta/interactions"
 payload = {
-    "contents": [{"parts": [{"text": prompt}]}],
-    "generationConfig": {
-        "responseMimeType": "application/json",
-        "temperature": 0.7
+    "model": "gemini-3.5-flash-lite",
+    "input": prompt,
+    "generation_config": {"temperature": 0.7},
+    "response_format": {
+        "type": "text",
+        "mime_type": "application/json",
+        "schema": {"type": "object"}
     }
 }
 
 req = urllib.request.Request(
     url,
     data=json.dumps(payload).encode("utf-8"),
-    headers={"Content-Type": "application/json"},
+    headers={
+        "Content-Type": "application/json",
+        "x-goog-api-key": API_KEY
+    },
     method="POST"
 )
 
@@ -106,7 +112,13 @@ try:
 except urllib.error.HTTPError as e:
     raise RuntimeError(f"Erreur API Gemini ({e.code}) : {e.read().decode('utf-8')}")
 
-raw_text = data["candidates"][0]["content"]["parts"][0]["text"].strip()
+raw_text = "".join(
+    content["text"]
+    for step in data["steps"]
+    if step.get("type") == "model_output"
+    for content in step.get("content", [])
+    if content.get("type") == "text"
+).strip()
 new_topic = json.loads(raw_text)
 
 # Sécurité : forcer le numéro du jour
