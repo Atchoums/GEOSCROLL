@@ -1,0 +1,17 @@
+{
+  "name": "GEOSCROLL — Comprendre le monde",
+  "short_name": "GEOSCROLL",
+  "description": "10 minutes par jour pour comprendre les rapports de force mondiaux.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b1421",
+  "theme_color": "#101b2a",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101b2a">
+  <meta name="description" content="10 minutes par jour pour comprendre les rapports de force mondiaux.">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <title>GEOSCROLL — Comprendre le monde</title>
+  <style>
+    :root{--bg:#0b1421;--panel:#111f30;--panel2:#17283b;--ink:#f3f6fa;--muted:#a8b7c8;--teal:#55d6bd;--gold:#efc36a;--line:#26394d;--red:#ff8e83}
+    *{box-sizing:border-box} html{scroll-behavior:smooth;scroll-snap-type:y proximity}
+    body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+    button{font:inherit;cursor:pointer} a{color:var(--teal)}
+    .app{max-width:760px;margin:auto;min-height:100vh;padding-bottom:94px}
+    header{position:sticky;top:0;z-index:5;background:#0b1421eF;backdrop-filter:blur(16px);border-bottom:1px solid var(--line);padding:calc(12px + env(safe-area-inset-top)) 18px 12px}
+    .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .brand{font-weight:900;letter-spacing:.11em;font-size:1.04rem}.brand span{color:var(--teal)}
+    .streak{font-size:.78rem;color:var(--gold);border:1px solid #6b5933;padding:5px 9px;border-radius:99px}
+    .subhead{display:flex;justify-content:space-between;color:var(--muted);font-size:.76rem;margin-top:8px}
+    .progress{height:4px;background:#243447;border-radius:9px;margin-top:8px;overflow:hidden}.progress>i{display:block;height:100%;width:0;background:var(--teal);transition:width .25s}
+    .intro{padding:24px 18px 8px}.eyebrow{color:var(--teal);font-size:.7rem;letter-spacing:.14em;font-weight:800}
+    h1{font-size:clamp(1.7rem,6vw,2.4rem);line-height:1.08;margin:8px 0}.intro p{color:var(--muted);margin:8px 0 0}
+    .filters{display:flex;gap:8px;overflow:auto;padding:14px 18px 18px;scrollbar-width:none}.filters::-webkit-scrollbar{display:none}
+    .chip{white-space:nowrap;border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:8px 12px;border-radius:99px;font-size:.78rem}
+    .chip.active{background:#173d3a;color:var(--teal);border-color:#286b61}
+    .feed{padding:0 14px;display:grid;gap:14px}
+    .card{scroll-snap-align:start;background:linear-gradient(155deg,#17283b,#101d2d 70%);border:1px solid var(--line);border-radius:22px;padding:19px;min-height:430px;display:flex;flex-direction:column;position:relative;overflow:hidden}
+    .card:before{content:"";position:absolute;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,#55d6bd18,transparent 70%);right:-65px;top:-75px;pointer-events:none}
+    .cardtop{display:flex;justify-content:space-between;align-items:center;gap:10px;position:relative}
+    .tag{font-size:.68rem;letter-spacing:.1em;color:var(--teal);font-weight:800}
+    .save{border:1px solid var(--line);background:#0b142180;color:var(--muted);border-radius:50%;width:38px;height:38px;font-size:1.1rem}
+    .save.saved{color:var(--gold);border-color:#786239}
+    .num{font-size:.7rem;color:var(--muted);margin-top:12px}
+    h2{font-size:1.65rem;line-height:1.12;margin:7px 0 9px;max-width:590px}
+    .dek{color:#c3d0dc;margin:0 0 16px;font-size:.95rem}
+    .key{background:#0b1725;border:1px solid #2a4357;border-radius:16px;padding:14px;margin:2px 0 14px}
+    .key small{color:var(--gold);font-size:.68rem;font-weight:800;letter-spacing:.12em}
+    .key strong{display:block;font-size:1.12rem;line-height:1.3;margin-top:5px}
+    .bodycopy{color:#d5dee7;font-size:.9rem}.bodycopy p{margin:0 0 10px}
+    .lens{border-left:3px solid var(--teal);padding:9px 0 9px 12px;margin:5px 0 13px;color:#dce8ed;font-size:.88rem}
+    details{border-top:1px solid var(--line);padding-top:11px;margin-top:auto}
+    summary{color:var(--teal);font-size:.82rem;font-weight:700;cursor:pointer}
+    .source{font-size:.75rem;color:var(--muted);margin-top:8px}.source a{display:inline-block;margin:4px 10px 0 0;text-decoration:none}
+    .actions{display:flex;gap:9px;margin-top:14px}
+    .btn{border:0;border-radius:12px;padding:11px 14px;font-weight:750;font-size:.83rem}
+    .primary{background:var(--teal);color:#08201e;flex:1}.secondary{background:#213449;color:var(--ink)}
+    .done{background:#173d36;color:var(--teal)}
+    .quiz{margin-top:15px;background:#0b1725;border:1px solid var(--line);border-radius:15px;padding:14px}
+    .quiz h3{font-size:.95rem;margin:0 0 10px}.option{display:block;width:100%;text-align:left;background:#17283b;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;margin:7px 0;font-size:.83rem}
+    .option.correct{border-color:var(--teal);background:#12352f}.option.wrong{border-color:var(--red)}
+    .feedback{font-size:.82rem;color:var(--muted);margin-top:8px}
+    .empty{color:var(--muted);text-align:center;padding:45px 20px}
+    .panel{margin:18px 14px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:17px}
+    .panel h2{font-size:1.15rem;margin:0 0 8px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+    .stat{background:#0b1725;border-radius:12px;padding:11px}.stat b{display:block;font-size:1.35rem;color:var(--teal)}.stat span{font-size:.7rem;color:var(--muted)}
+    nav{position:fixed;z-index:10;bottom:0;left:0;right:0;background:#0b1422f2;backdrop-filter:blur(18px);border-top:1px solid var(--line);padding:9px 12px calc(9px + env(safe-area-inset-bottom));display:flex;justify-content:center}
+    .navinner{width:min(760px,100%);display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+    .navbtn{border:0;background:transparent;color:var(--muted);padding:7px 4px;font-size:.72rem}.navbtn b{display:block;font-size:1.1rem;margin-bottom:1px}.navbtn.active{color:var(--teal)}
+    .toast{position:fixed;bottom:95px;left:50%;transform:translateX(-50%);background:#e8f8f3;color:#0b2924;padding:9px 14px;border-radius:99px;font-size:.8rem;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}.toast.show{opacity:1}
+    footer{text-align:center;color:#718397;font-size:.7rem;padding:20px}
+    @media(min-width:650px){.feed{grid-template-columns:1fr 1fr}.card{min-height:470px}.intro{padding-top:32px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="top"><div class="brand">GEO<span>SCROLL</span></div><div class="streak" id="streak">✦ 0 jour de suite</div></div>
+    <div class="subhead"><span id="sessionLabel">SESSION • 10 MIN</span><span id="progressLabel">0 / 8 capsules</span></div>
+    <div class="progress"><i id="progressBar"></i></div>
+  </header>
+  <section class="intro">
+    <div class="eyebrow">LE MONDE NE SE RÉSUME PAS AUX TITRES</div>
+    <h1>Comprendre les rapports de force.</h1>
+    <p>Des idées courtes, des mécanismes durables, des sources pour aller plus loin.</p>
+  </section>
+  <div class="filters" id="filters">
+    <button class="chip active" data-filter="Tout">Tout</button>
+    <button class="chip" data-filter="Puissances">Puissances</button>
+    <button class="chip" data-filter="Économie">Économie</button>
+    <button class="chip" data-filter="Sécurité">Sécurité</button>
+    <button class="chip" data-filter="Ressources">Ressources</button>
+    <button class="chip" data-filter="Géographie">Géographie</button>
+  </div>
+  <main id="main">
+    <section class="feed" id="feed"></section>
+    <section class="panel" id="dashboard">
+      <h2>Ton tableau de bord</h2>
+      <p style="color:var(--muted);font-size:.83rem;margin:0">La régularité compte davantage que la quantité. Reviens demain pour entretenir tes connaissances.</p>
+      <div class="stats">
+        <div class="stat"><b id="learnedCount">0</b><span>Apprises</span></div>
+        <div class="stat"><b id="savedCount">0</b><span>Favoris</span></div>
+        <div class="stat"><b id="streakCount">0</b><span>Jours actifs</span></div>
+      </div>
+    </section>
+  </main>
+  <footer>GEOSCROLL • Comprendre avant de juger • Contenus pédagogiques, à contextualiser.</footer>
+</div>
+<nav><div class="navinner">
+  <button class="navbtn active" data-view="home"><b>⌂</b>Découvrir</button>
+  <button class="navbtn" data-view="saved"><b>☆</b>Favoris</button>
+  <button class="navbtn" data-view="stats"><b>◷</b>Progression</button>
+</div></nav>
+<div class="toast" id="toast"></div>
+<script>
+const lessons = [
+ {id:"ormuz",cat:"Géographie",tag:"GÉOGRAPHIE STRATÉGIQUE",title:"Ormuz : le pouvoir du passage",dek:"Un goulet d'étranglement maritime peut devenir un levier de puissance bien au-delà de ses rives.",key:"La géographie crée une dépendance : une route étroite concentre des flux que les acteurs peuvent perturber.",body:"Le détroit d'Ormuz relie le golfe Persique au golfe d'Oman. Une part majeure des exportations mondiales d'hydrocarbures y transite. Les États riverains ne contrôlent pas seuls toute l'économie mondiale, mais leur position leur donne une capacité de pression et rend la sécurité maritime internationale.",lens:"La bonne question n'est pas seulement « qui contrôle le détroit ? », mais « qui dépend de son ouverture, qui peut perturber le trafic et quelles routes de substitution existent ? »",quiz:"Pourquoi un détroit comme Ormuz a-t-il une importance géopolitique disproportionnée ?",opts:["Parce qu'il concentre des flux difficiles à détourner rapidement","Parce qu'il est le seul passage entre l'Europe et l'Asie","Parce qu'il appartient juridiquement à un seul État"],correct:0,explain:"Exact. La concentration des flux crée une vulnérabilité systémique, même sans contrôle territorial total.",sources:[["U.S. EIA — Strait of Hormuz","https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints"]]},
+ {id:"taiwan",cat:"Puissances",tag:"PUISSANCE & TECHNOLOGIE",title:"Taïwan : la puissance par les puces",dek:"La dépendance technologique transforme une île en enjeu mondial.",key:"Les semi-conducteurs sont une infrastructure stratégique : ils alimentent l'économie numérique, l'industrie et des systèmes militaires.",body:"Taïwan occupe une place centrale dans la fabrication de puces avancées, notamment grâce à son écosystème industriel et à TSMC. Cette concentration crée une interdépendance : les clients ont besoin de capacités de production fiables, tandis que Taïwan dépend de marchés, d'équipements et de savoir-faire internationaux.",lens:"L'interdépendance n'empêche pas la coercition ni le conflit. Elle augmente le coût d'une crise pour de nombreux acteurs, sans garantir la paix.",quiz:"Quel mécanisme explique surtout l'importance mondiale de Taïwan dans les semi-conducteurs ?",opts:["La concentration de capacités industrielles difficiles à remplacer à court terme","Le contrôle des réserves mondiales de lithium","La propriété de toutes les grandes marques d'ordinateurs"],correct:0,explain:"Oui. La concentration des capacités avancées et la difficulté de les répliquer rapidement créent une dépendance stratégique.",sources:[["TSMC — Annual Reports","https://investor.tsmc.com/english/annual-reports"]]},
+ {id:"sanctions",cat:"Économie",tag:"GÉOÉCONOMIE",title:"Les sanctions : punir, contraindre, signaler",dek:"Une sanction n'est pas seulement une punition économique : c'est un instrument de politique étrangère.",key:"L'efficacité dépend de l'objectif, de la coalition, des possibilités de contournement et de la capacité de résistance de la cible.",body:"Les sanctions peuvent viser des individus, des banques, des secteurs ou des échanges. Elles cherchent à augmenter le coût d'un comportement, limiter des capacités ou envoyer un signal politique. Mais leurs effets sont rarement mécaniques : les élites peuvent être protégées, les coûts reportés sur la population et les échanges réorientés vers des partenaires alternatifs.",lens:"Évalue une sanction avec quatre questions : quel objectif mesurable ? quelle coalition ? quelles échappatoires ? quel coût pour les tiers et les civils ?",quiz:"Pourquoi des sanctions économiques peuvent-elles produire un effet limité ?",opts:["La cible peut s'adapter, trouver des intermédiaires ou réorienter ses échanges","Les sanctions sont toujours illégales","Elles ne touchent jamais les secteurs financiers"],correct:0,explain:"Exact. L'adaptation et les circuits de contournement réduisent parfois la pression recherchée.",sources:[["Conseil de l'UE — Sanctions","https://www.consilium.europa.eu/fr/policies/sanctions/"]]},
+ {id:"security",cat:"Sécurité",tag:"THÉORIE DES RELATIONS INTERNATIONALES",title:"Le dilemme de sécurité",dek:"Deux États qui cherchent chacun à se protéger peuvent finir par se sentir mutuellement menacés.",key:"Dans un système sans autorité centrale, les mesures défensives d'un acteur peuvent être interprétées comme offensives par un autre.",body:"Un État renforce son armée pour se sentir plus en sécurité. Son voisin, incapable de connaître ses intentions futures, voit cette hausse de capacité comme une menace et s'arme à son tour. La spirale peut émerger sans qu'aucun des deux acteurs ne souhaite initialement la guerre.",lens:"Distingue toujours les intentions (difficiles à observer) des capacités (plus visibles). Les mécanismes de transparence, de communication et de contrôle des armements peuvent réduire les perceptions erronées.",quiz:"Quel est le cœur du dilemme de sécurité ?",opts:["Les intentions défensives sont parfois interprétées comme une menace","Les États n'ont jamais d'intérêts communs","Une armée plus puissante garantit automatiquement la paix"],correct:0,explain:"C'est cela : l'incertitude sur les intentions peut transformer des mesures de précaution en spirale de méfiance.",sources:[["Encyclopaedia Britannica — Security dilemma","https://www.britannica.com/topic/security-dilemma"]]},
+ {id:"dollar",cat:"Économie",tag:"MONNAIE & PUISSANCE",title:"Le dollar : une infrastructure de pouvoir",dek:"La monnaie dominante donne des avantages, mais crée aussi des dépendances réciproques.",key:"Le rôle international du dollar repose sur la profondeur des marchés financiers américains, la liquidité, les réseaux et la confiance institutionnelle.",body:"Le dollar est largement utilisé comme monnaie de réserve, de facturation et de financement. Cela facilite le financement des États-Unis et donne aux autorités américaines une influence sur certains circuits financiers. Mais cette position dépend aussi de la confiance des acteurs et de l'existence d'actifs liquides. La diversification progresse par endroits sans signifier automatiquement la fin du dollar.",lens:"Évite les récits binaires « dédollarisation imminente » ou « domination éternelle » : observe les parts de réserves, les paiements, la dette et les marchés séparément.",quiz:"Quel facteur soutient structurellement le rôle international du dollar ?",opts:["La profondeur et la liquidité des marchés financiers américains","Une obligation juridique mondiale d'utiliser le dollar","L'absence de toute autre monnaie convertible"],correct:0,explain:"Exact. La liquidité et la profondeur des marchés comptent autant que la puissance diplomatique.",sources:[["FMI — Currency Composition of Official Foreign Exchange Reserves","https://data.imf.org/COFER"]]},
+ {id:"minerals",cat:"Ressources",tag:"RESSOURCES CRITIQUES",title:"Terres rares : attention au raccourci",dek:"Le vrai pouvoir ne vient pas seulement du sous-sol, mais de la maîtrise de toute la chaîne de valeur.",key:"Extraction, séparation, raffinage, aimants et technologies sont des étapes distinctes — souvent concentrées dans des pays différents.",body:"Les terres rares sont un groupe de 17 éléments utilisés dans plusieurs technologies, dont certains aimants permanents. Leur nom ne signifie pas qu'elles sont toutes géologiquement rares. Les vulnérabilités apparaissent surtout dans les capacités de traitement, les compétences, les équipements et les délais nécessaires pour développer des alternatives.",lens:"Quand tu lis « un pays contrôle les terres rares », demande-toi quelle étape il domine : réserves, mines, raffinage, composants ou exportations ?",quiz:"Où peut se situer un goulet d'étranglement majeur dans la chaîne des terres rares ?",opts:["Dans le raffinage et la transformation, pas seulement dans l'extraction","Uniquement dans la découverte de nouveaux gisements","Dans le transport aérien des produits finis exclusivement"],correct:0,explain:"Oui. Les capacités de séparation et de transformation sont stratégiques et longues à reconstruire.",sources:[["USGS — Mineral Commodity Summaries","https://www.usgs.gov/centers/national-minerals-information-center/mineral-commodity-summaries"]]},
+ {id:"sahel",cat:"Sécurité",tag:"ÉTATS & SÉCURITÉ",title:"Sahel : ne pas confondre crise et vide",dek:"La fragilité étatique ne signifie pas absence de pouvoir : elle révèle souvent une pluralité d'autorités.",key:"Dans certaines zones, l'État, les autorités locales, les groupes armés et les réseaux économiques se disputent la légitimité et le contrôle.",body:"Les crises sahéliennes s'expliquent par des facteurs imbriqués : gouvernance, conflits locaux, économies transfrontalières, marginalisation, interventions extérieures et dynamiques régionales. Réduire la situation à une opposition simple entre État et groupes armés masque les acteurs locaux et la diversité des trajectoires nationales.",lens:"Une analyse solide distingue les pays, les régions et les périodes. Elle demande qui fournit la sécurité, règle les conflits, prélève des ressources et bénéficie d'une légitimité locale.",quiz:"Pourquoi l'expression « vide de pouvoir » peut-elle être trompeuse ?",opts:["Parce que plusieurs acteurs peuvent exercer une autorité concurrente","Parce que l'État contrôle toujours chaque territoire","Parce que les frontières n'ont aucun effet"],correct:0,explain:"Exact. Le pouvoir peut être fragmenté et concurrent plutôt qu'absent.",sources:[["International Crisis Group — Sahel","https://www.crisisgroup.org/africa/sahel"]]},
+ {id:"arctic",cat:"Géographie",tag:"GÉOPOLITIQUE DES ESPACES",title:"Arctique : ouverture, rivalités, coopération",dek:"Le réchauffement transforme les conditions d'accès à une région déjà stratégique.",key:"Routes maritimes, ressources, infrastructures et enjeux de souveraineté s'entrecroisent, mais les contraintes physiques restent fortes.",body:"La diminution de la glace de mer peut allonger les périodes de navigation dans certaines zones, sans rendre l'Arctique librement accessible. Les coûts, les assurances, les infrastructures, les risques environnementaux et le droit de la mer restent déterminants. Les États arctiques ont des intérêts concurrents, mais aussi des besoins de coopération scientifique et de sécurité.",lens:"Méfie-toi des cartes qui présentent de nouvelles routes comme des autoroutes commerciales déjà opérationnelles : saisonnalité et coûts peuvent limiter leur intérêt.",quiz:"Quel facteur continue de limiter fortement l'exploitation des routes arctiques ?",opts:["Les contraintes saisonnières, logistiques et assurantielles","L'absence totale de droit maritime","L'interdiction universelle de toute navigation"],correct:0,explain:"Oui. L'ouverture relative de routes ne supprime pas les coûts et les risques opérationnels.",sources:[["Arctic Council — Shipping","https://arctic-council.org/explore/topics/arctic-marine-shipping/"]]}
+];
+const $=s=>document.querySelector(s);
+const state=JSON.parse(localStorage.getItem("geoscroll")||'{"saved":[],"learned":[],"days":[],"lastDay":""}');
+let filter="Tout",view="home";
+function persist(){localStorage.setItem("geoscroll",JSON.stringify(state));updateStats()}
+function today(){return new Date().toLocaleDateString("sv-SE")}
+function updateStats(){
+ $("#learnedCount").textContent=state.learned.length;$("#savedCount").textContent=state.saved.length;$("#streakCount").textContent=state.days.length;
+ const streak=state.days.length;$("#streak").textContent="✦ "+streak+" jour"+(streak>1?"s":"")+" actif"+(streak>1?"s":"");
+ const done=state.learned.filter(x=>lessons.some(l=>l.id===x)).length;
+ $("#progressLabel").textContent=done+" / "+lessons.length+" capsules";$("#progressBar").style.width=(done/lessons.length*100)+"%";
+}
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),1700)}
+function markDay(){const d=today();if(!state.days.includes(d)){state.days.push(d);state.days=state.days.slice(-60)}state.lastDay=d;persist()}
+function render(){
+ const pool=view==="saved"?lessons.filter(l=>state.saved.includes(l.id)):lessons;
+ const items=pool.filter(l=>filter==="Tout"||l.cat===filter);
+ $("#feed").innerHTML=items.length?items.map((l,i)=>`<article class="card" id="${l.id}">
+  <div class="cardtop"><span class="tag">${l.tag}</span><button class="save ${state.saved.includes(l.id)?"saved":""}" data-save="${l.id}" aria-label="Ajouter aux favoris">${state.saved.includes(l.id)?"★":"☆"}</button></div>
+  <div class="num">CAPSULE ${String(lessons.indexOf(l)+1).padStart(2,"0")} · ${l.cat.toUpperCase()}</div>
+  <h2>${l.title}</h2><p class="dek">${l.dek}</p>
+  <div class="key"><small>À RETENIR</small><strong>${l.key}</strong></div>
+  <div class="bodycopy"><p>${l.body}</p></div><div class="lens"><b>La grille de lecture</b><br>${l.lens}</div>
+  <details><summary>Sources et approfondissement</summary><div class="source">${l.sources.map(s=>`<a href="${s[1].replace(" special","")}" target="_blank" rel="noopener">${s[0]} ↗</a>`).join("")}</div></details>
+  <div class="quiz"><h3>🧠 Vérifie ta compréhension</h3><div>${l.quiz}</div>${l.opts.map((o,j)=>`<button class="option" data-quiz="${l.id}" data-opt="${j}">${String.fromCharCode(65+j)}. ${o}</button>`).join("")}<div class="feedback" id="feedback-${l.id}"></div></div>
+  <div class="actions"><button class="btn ${state.learned.includes(l.id)?"done":"primary"}" data-learn="${l.id}">${state.learned.includes(l.id)?"✓ Apprise":"Marquer comme apprise"}</button><button class="btn secondary" data-next="${l.id}">Suivante ↓</button></div>
+ </article>`).join(""):`<div class="empty">Aucun favori pour le moment.<br>Enregistre une capsule avec ☆ pour la retrouver ici.</div>`;
+ $("#dashboard").style.display=view==="stats"?"block":"block";
+ $("#feed").style.display=view==="stats"?"none":"grid";
+ if(view==="stats"){$("#dashboard").scrollIntoView({behavior:"smooth",block:"start"})}
+ updateStats();
+}
+document.addEventListener("click",e=>{
+ const save=e.target.closest("[data-save]");if(save){const id=save.dataset.save;state.saved=state.saved.includes(id)?state.saved.filter(x=>x!==id):[...state.saved,id];persist();render();toast(state.saved.includes(id)?"Ajouté aux favoris":"Retiré des favoris");return}
+ const learn=e.target.closest("[data-learn]");if(learn){const id=learn.dataset.learn;if(!state.learned.includes(id))state.learned.push(id);markDay();render();toast("Progression enregistrée");return}
+ const next=e.target.closest("[data-next]");if(next){const cards=[...document.querySelectorAll(".card")],idx=cards.findIndex(c=>c.id===next.dataset.next);cards[idx+1]?.scrollIntoView({behavior:"smooth"});return}
+ const opt=e.target.closest("[data-quiz]");if(opt){const l=lessons.find(x=>x.id===opt.dataset.quiz),chosen=Number(opt.dataset.opt),box=opt.parentElement;box.querySelectorAll(".option").forEach((b,j)=>{b.disabled=true;if(j===l.correct)b.classList.add("correct");else if(j===chosen)b.classList.add("wrong")});$("#feedback-"+l.id).textContent=(chosen===l.correct?"✓ Bonne réponse. ":"Pas tout à fait. ")+l.explain;markDay();return}
+ const nav=e.target.closest("[data-view]");if(nav){view=nav.dataset.view;document.querySelectorAll(".navbtn").forEach(b=>b.classList.toggle("active",b===nav));render();window.scrollTo({top:0,behavior:"smooth"});}
+ const chip=e.target.closest("[data-filter]");if(chip){filter=chip.dataset.filter;document.querySelectorAll(".chip").forEach(b=>b.classList.toggle("active",b===chip));render();}
+});
+$("#filters").addEventListener("click",e=>{const c=e.target.closest("[data-filter]");if(c){filter=c.dataset.filter;document.querySelectorAll(".chip").forEach(b=>b.classList.toggle("active",b===c));render()}});
+updateStats();render();
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+</script>
+</body></html>
