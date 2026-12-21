@@ -1,14 +1,80 @@
+import errno
 import json
 import os
-import urllib.request
+import socket
+import sys
+import time
 import urllib.error
+import urllib.request
 
 # Chemin vers la base de données des sujets
 JSON_PATH = "sujets.json"
+MAX_ATTEMPTS = 3
+RETRY_DELAY_SECONDS = 600
+TRANSIENT_NETWORK_ERRNOS = {
+    getattr(errno, name)
+    for name in (
+        "ECONNABORTED",
+        "ECONNREFUSED",
+        "ECONNRESET",
+        "EHOSTUNREACH",
+        "ENETUNREACH",
+        "ETIMEDOUT",
+        "EPIPE",
+    )
+    if hasattr(errno, name)
+}
 API_KEY = os.environ.get("GEMINI_API_KEY")
 
 if not API_KEY:
     raise RuntimeError("La variable d'environnement GEMINI_API_KEY est manquante.")
+
+
+def is_transient_network_error(reason):
+    if isinstance(reason, (TimeoutError, socket.timeout)):
+        return True
+    if isinstance(reason, socket.gaierror):
+        return reason.errno == socket.EAI_AGAIN
+    return isinstance(reason, OSError) and (
+        isinstance(reason, ConnectionError)
+        or reason.errno in TRANSIENT_NETWORK_ERRNOS
+    )
+
+
+def request_gemini(req):
+    for attempt in range(1, MAX_ATTEMPTS + 1):
+        try:
+            with urllib.request.urlopen(req) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as e:
+            try:
+                error_body = e.read().decode("utf-8")
+            finally:
+                e.close()
+            error_message = f"Erreur API Gemini ({e.code}) : {error_body}"
+            retryable = e.code in (408, 425, 429) or 500 <= e.code <= 599
+            if not retryable or attempt == MAX_ATTEMPTS:
+                raise RuntimeError(error_message) from e
+        except urllib.error.URLError as e:
+            if not is_transient_network_error(e.reason):
+                raise RuntimeError(f"Erreur réseau Gemini : {e.reason}") from e
+            error_message = f"Erreur réseau Gemini : {e.reason}"
+            if attempt == MAX_ATTEMPTS:
+                raise RuntimeError(error_message) from e
+        except OSError as e:
+            if not is_transient_network_error(e):
+                raise RuntimeError(f"Erreur réseau Gemini : {e}") from e
+            error_message = f"Erreur réseau Gemini : {e}"
+            if attempt == MAX_ATTEMPTS:
+                raise RuntimeError(error_message) from e
+
+        print(
+            f"{error_message}; nouvelle tentative {attempt + 1}/{MAX_ATTEMPTS} "
+            f"dans {RETRY_DELAY_SECONDS} secondes.",
+            file=sys.stderr,
+        )
+        time.sleep(RETRY_DELAY_SECONDS)
+
 
 # 1. Charger les sujets existants pour éviter les doublons et incrémenter le jour
 with open(JSON_PATH, "r", encoding="utf-8") as f:
@@ -106,11 +172,7 @@ req = urllib.request.Request(
     method="POST"
 )
 
-try:
-    with urllib.request.urlopen(req) as resp:
-        data = json.loads(resp.read().decode("utf-8"))
-except urllib.error.HTTPError as e:
-    raise RuntimeError(f"Erreur API Gemini ({e.code}) : {e.read().decode('utf-8')}")
+data = request_gemini(req)
 
 raw_text = "".join(
     content["text"]
