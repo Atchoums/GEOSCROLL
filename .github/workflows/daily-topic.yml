@@ -1,17 +1,36 @@
- - name: Configurer Python
-    uses: actions/setup-python@v5
-    with:
-      python-version: '3.11'
+name: Générer un sujet GéoFlash par jour
 
-  - name: Générer un nouveau sujet dans sujets.json
-    env:
-      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-    run: python scripts/generate_topic.py
+"on":
+  schedule:
+    # Tourne tous les jours à 05h00 UTC (07h00 heure de Paris en été / 06h00 en hiver)
+    - cron: '0 5 * * *'
+  # Permet de lancer l'action manuellement en 1 clic depuis l'onglet Actions de GitHub
+  workflow_dispatch:
 
-  - name: Commit et push de sujets.json
-    run: |
-      git config user.name "geoflash-bot"
-      git config user.email "geoflash-bot@users.noreply.github.com"
-      git add sujets.json
-      git diff --cached --quiet || git commit -m "feat: ajout automatique du sujet quotidien"
-      git push
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+
+      - name: Configurer Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Générer un nouveau sujet dans sujets.json
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python scripts/generate_topic.py
+
+      - name: Commit et push de sujets.json
+        run: |
+          git config user.name "geoflash-bot"
+          git config user.email "geoflash-bot@users.noreply.github.com"
+          git add sujets.json
+          git diff --cached --quiet || git commit -m "feat: ajout automatique du sujet quotidien"
+          git push
