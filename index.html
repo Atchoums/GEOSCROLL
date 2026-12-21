@@ -8,8 +8,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Leaflet.js CSS (Carte interactive sans clé API) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Leaflet.js CSS & JS via unpkg pour la carte interactive -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -72,6 +77,55 @@
     }
     .animate-float {
       animation: floatUp 2s ease-in-out infinite;
+    }
+
+    /* Styles pour la carte Leaflet en fond de la première slide */
+    #hero-map {
+      background: #0B0F19;
+    }
+    .leaflet-container {
+      background: #0B0F19 !important;
+      font-family: 'Inter', sans-serif !important;
+    }
+    /* Marqueur lumineux pulsant */
+    .pulse-marker-wrapper {
+      position: relative;
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pulse-marker-core {
+      width: 12px;
+      height: 12px;
+      border-radius: 9999px;
+      background: #F59E0B;
+      border: 2px solid #FEF3C7;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.9);
+      z-index: 2;
+    }
+    .pulse-marker-ring {
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      border-radius: 9999px;
+      background: rgba(245, 158, 11, 0.35);
+      animation: pulseRing 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+      z-index: 1;
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.45); opacity: 0.9; }
+      100% { transform: scale(1.65); opacity: 0; }
+    }
+    /* Masquer les contrôles de zoom par défaut pour garder un rendu épuré */
+    .leaflet-control-attribution {
+      font-size: 9px !important;
+      background: rgba(11, 15, 25, 0.6) !important;
+      color: rgba(148, 163, 184, 0.7) !important;
+    }
+    .leaflet-control-attribution a {
+      color: rgba(56, 189, 248, 0.75) !important;
     }
   </style>
 </head>
@@ -177,6 +231,7 @@
         categorie: "Économie",
         tempsLecture: "2 min",
         localisation: "Asie du Sud-Est (Malaisie / Indonésie / Singapour)",
+        map: { lat: 2.5, lng: 101.2, zoom: 5, label: "Détroit de Malacca" },
         titre: "Le Détroit de Malacca : l'artère vitale du commerce mondial",
         resume: "Un couloir maritime ultra-étroit par lequel transite un tiers des marchandises de la planète et l'énergie de l'Asie.",
         contexte: {
@@ -229,6 +284,7 @@
         categorie: "Climat",
         tempsLecture: "2 min",
         localisation: "Pôle Nord / Cercle Arctique",
+        map: { lat: 74.0, lng: 55.0, zoom: 3, label: "Route Maritime du Nord" },
         titre: "Le Grand Jeu de l'Arctique",
         resume: "La fonte des glaces ouvre de nouvelles routes maritimes et libère l'accès à des ressources énergétiques colossales.",
         contexte: {
@@ -281,6 +337,7 @@
         categorie: "Tech",
         tempsLecture: "2 min",
         localisation: "Taïwan / États-Unis / Chine / Pays-Bas",
+        map: { lat: 23.7, lng: 120.9, zoom: 5, label: "Taïwan (TSMC)" },
         titre: "La guerre des semi-conducteurs : Taïwan au centre",
         resume: "Des puces microscopiques devenues l'arme géopolitique la plus convoitée du XXIe siècle.",
         contexte: {
@@ -333,6 +390,7 @@
         categorie: "Ressources",
         tempsLecture: "2 min",
         localisation: "Afrique de l'Est (Éthiopie / Soudan / Égypte)",
+        map: { lat: 11.21, lng: 35.09, zoom: 5, label: "Barrage de la Renaissance" },
         titre: "Le Nil et le barrage de la Renaissance en Éthiopie",
         resume: "Quand un mégaprojet hydroélectrique oppose la soif de développement d'un pays à la survie en eau d'un autre.",
         contexte: {
@@ -394,6 +452,9 @@
 
     let currentTopicIndex = 0;
     let currentCardIndex = 0;
+    const TOTAL_CARDS = 5;
+    let heroMap = null;
+    let heroMapUnlocked = false;
     let quizState = {
       questionIndex: 0,
       score: 0,
@@ -471,36 +532,51 @@
 
       const container = document.getElementById('cards-container');
       container.innerHTML = `
-        <!-- CARTE 1 : Couverture / Titre accrocheur -->
-        <section class="snap-card relative flex flex-col justify-between p-6 pt-24 pb-10 bg-gradient-to-b from-geo-bg via-[#0F172A] to-geo-card">
-          <div class="flex items-center gap-2 flex-wrap">
-            <span class="px-3 py-1 rounded-full bg-geo-amber/15 border border-geo-amber/30 text-geo-amber text-xs font-bold uppercase tracking-wider">
-              ${topic.categorie}
-            </span>
-            <span class="px-3 py-1 rounded-full bg-geo-card border border-slate-700/60 text-geo-muted text-xs font-medium">
-              ⏱ ${topic.tempsLecture}
-            </span>
+        <!-- CARTE 1 : Couverture / Titre accrocheur avec carte interactive en fond -->
+        <section class="snap-card relative flex flex-col justify-between p-6 pt-24 pb-10 overflow-hidden bg-geo-bg">
+          <!-- Fond Carte Leaflet plein écran -->
+          <div id="hero-map" class="absolute inset-0 z-0 w-full h-full"></div>
+
+          <!-- Dégradé sombre élégant : transparent en haut/milieu pour voir la carte et le marqueur, sombre en bas pour la lisibilité du titre -->
+          <div id="hero-gradient" class="pointer-events-none absolute inset-0 z-10 bg-gradient-to-b from-[#0B0F19]/65 via-[#0B0F19]/15 to-[#0B0F19] transition-opacity duration-300"></div>
+
+          <!-- Barre haute de la slide 1 : Badges + Bouton Explorer/Verrouiller -->
+          <div class="relative z-20 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-3 py-1 rounded-full bg-geo-amber/20 backdrop-blur-md border border-geo-amber/40 text-geo-amber text-xs font-bold uppercase tracking-wider">
+                ${topic.categorie}
+              </span>
+              <span class="px-3 py-1 rounded-full bg-geo-bg/70 backdrop-blur-md border border-slate-700/70 text-geo-text text-xs font-medium">
+                ⏱ ${topic.tempsLecture}
+              </span>
+            </div>
+
+            <button id="toggle-map-btn" onclick="toggleHeroMapInteraction()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-geo-bg/80 hover:bg-geo-cardLight backdrop-blur-md border border-slate-600/80 text-xs font-semibold text-geo-text shadow-lg transition active:scale-95">
+              <span id="toggle-map-icon">🔓</span>
+              <span id="toggle-map-text">Explorer</span>
+            </button>
           </div>
 
-          <div class="my-auto space-y-5">
-            <p class="text-xs font-semibold text-geo-blue flex items-center gap-1.5">
+          <!-- Contenu bas de la slide 1 (masqué visuellement à 20% quand l'utilisateur explore librement la carte) -->
+          <div id="hero-content" class="relative z-20 mt-auto space-y-3.5 transition-opacity duration-300">
+            <p class="text-xs font-semibold text-geo-blue flex items-center gap-1.5 drop-shadow">
               <span>📍</span> ${topic.localisation}
             </p>
-            <h2 class="text-3xl sm:text-[34px] font-extrabold tracking-tight leading-[1.15] text-geo-text">
+            <h2 class="text-3xl sm:text-[32px] font-extrabold tracking-tight leading-[1.12] text-geo-text drop-shadow-md">
               ${topic.titre}
             </h2>
-            <p class="text-base text-slate-300 leading-relaxed font-normal">
+            <p class="text-sm sm:text-[15px] text-slate-200 leading-relaxed font-normal drop-shadow">
               ${topic.resume}
             </p>
-          </div>
 
-          <div class="flex flex-col items-center gap-2 pt-4">
-            <button onclick="scrollToCard(1)" class="flex flex-col items-center gap-1.5 text-geo-muted hover:text-geo-amber transition animate-float">
-              <span class="text-xs font-semibold tracking-wide uppercase">Glisse vers le haut</span>
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"></path>
-              </svg>
-            </button>
+            <div class="flex flex-col items-center gap-2 pt-3">
+              <button onclick="scrollToCard(1)" class="flex flex-col items-center gap-1 text-slate-300 hover:text-geo-amber transition animate-float">
+                <span class="text-[11px] font-semibold tracking-wide uppercase">Glisse vers le haut</span>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"></path>
+                </svg>
+              </button>
+            </div>
           </div>
         </section>
 
@@ -601,6 +677,116 @@
       container.scrollTo({ top: 0, behavior: 'instant' });
       renderProgressIndicators();
       renderQuiz();
+
+      // Initialiser la carte Leaflet en fond de la première slide
+      initHeroMap(topic);
+    }
+
+    /**
+     * =========================================================================
+     * 🗺️ CARTE INTERACTIVE LEAFLET (TUILES ESRI SANS CLÉ API)
+     * =========================================================================
+     */
+    function initHeroMap(topic) {
+      heroMapUnlocked = false;
+
+      // Détruire l'ancienne instance proprement lors du changement de sujet
+      if (heroMap) {
+        heroMap.remove();
+        heroMap = null;
+      }
+
+      const mapEl = document.getElementById('hero-map');
+      if (!mapEl || typeof L === 'undefined') return;
+
+      const { lat, lng, zoom, label } = topic.map;
+
+      // Création de la carte verrouillée par défaut pour ne pas bloquer le swipe vertical
+      heroMap = L.map('hero-map', {
+        center: [lat, lng],
+        zoom: zoom,
+        zoomControl: false,
+        dragging: false,
+        touchZoom: false,
+        doubleClickZoom: false,
+        scrollWheelZoom: false,
+        boxZoom: false,
+        keyboard: false,
+        tap: false,
+        attributionControl: true
+      });
+
+      // Tuiles sombres Esri World Dark Gray Base (aucune clé API requise)
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri',
+        maxZoom: 16
+      }).addTo(heroMap);
+
+      // Couche de référence (noms des pays, mers, villes) sans clé API
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 16,
+        opacity: 0.85
+      }).addTo(heroMap);
+
+      // Marqueur lumineux pulsant sur la zone stratégique
+      const pulseIcon = L.divIcon({
+        className: '',
+        html: `
+          <div class="pulse-marker-wrapper" title="${label}">
+            <div class="pulse-marker-ring"></div>
+            <div class="pulse-marker-core"></div>
+          </div>
+        `,
+        iconSize: [24, 24],
+        iconAnchor: [12, 12]
+      });
+
+      L.marker([lat, lng], { icon: pulseIcon }).addTo(heroMap);
+
+      // Décalage vertical pour que le marqueur apparaisse dans la moitié supérieure de l'écran (au-dessus du titre)
+      setTimeout(() => {
+        if (!heroMap) return;
+        heroMap.invalidateSize();
+        const offsetPx = Math.round(mapEl.clientHeight * 0.22);
+        const point = heroMap.latLngToContainerPoint([lat, lng]);
+        const newCenterPoint = L.point(point.x, point.y + offsetPx);
+        const newCenter = heroMap.containerPointToLatLng(newCenterPoint);
+        heroMap.setView(newCenter, zoom, { animate: false });
+      }, 150);
+    }
+
+    // Active / désactive l'interaction libre avec la carte sur la slide 1
+    function toggleHeroMapInteraction() {
+      if (!heroMap) return;
+      heroMapUnlocked = !heroMapUnlocked;
+
+      const btnIcon = document.getElementById('toggle-map-icon');
+      const btnText = document.getElementById('toggle-map-text');
+      const heroContent = document.getElementById('hero-content');
+      const heroGradient = document.getElementById('hero-gradient');
+
+      if (heroMapUnlocked) {
+        heroMap.dragging.enable();
+        heroMap.touchZoom.enable();
+        heroMap.doubleClickZoom.enable();
+        heroMap.scrollWheelZoom.enable();
+        heroMap.boxZoom.enable();
+        btnIcon.textContent = '🔒';
+        btnText.textContent = 'Verrouiller';
+        heroContent.classList.add('opacity-20', 'pointer-events-none');
+        heroGradient.classList.add('opacity-40');
+        showToast('Carte déverrouillée : zoome et déplace librement');
+      } else {
+        heroMap.dragging.disable();
+        heroMap.touchZoom.disable();
+        heroMap.doubleClickZoom.disable();
+        heroMap.scrollWheelZoom.disable();
+        heroMap.boxZoom.disable();
+        btnIcon.textContent = '🔓';
+        btnText.textContent = 'Explorer';
+        heroContent.classList.remove('opacity-20', 'pointer-events-none');
+        heroGradient.classList.remove('opacity-40');
+      }
     }
 
     /**
@@ -728,13 +914,13 @@
       const bars = document.getElementById('progress-bars');
       const dots = document.getElementById('vertical-dots');
 
-      bars.innerHTML = Array.from({ length: 5 }).map((_, i) => `
+      bars.innerHTML = Array.from({ length: TOTAL_CARDS }).map((_, i) => `
         <div class="h-1 rounded-full overflow-hidden bg-slate-800">
           <div class="h-full transition-all duration-300 ${i <= currentCardIndex ? 'bg-geo-amber w-full' : 'w-0'}"></div>
         </div>
       `).join('');
 
-      dots.innerHTML = Array.from({ length: 5 }).map((_, i) => `
+      dots.innerHTML = Array.from({ length: TOTAL_CARDS }).map((_, i) => `
         <div class="w-1.5 rounded-full transition-all duration-300 ${i === currentCardIndex ? 'h-5 bg-geo-amber' : 'h-1.5 bg-slate-700'}"></div>
       `).join('');
     }
@@ -751,9 +937,13 @@
     const cardsContainer = document.getElementById('cards-container');
     cardsContainer.addEventListener('scroll', () => {
       const newIndex = Math.round(cardsContainer.scrollTop / cardsContainer.clientHeight);
-      if (newIndex !== currentCardIndex && newIndex >= 0 && newIndex < 5) {
+      if (newIndex !== currentCardIndex && newIndex >= 0 && newIndex < TOTAL_CARDS) {
         currentCardIndex = newIndex;
         renderProgressIndicators();
+        // Recalculer la taille de la carte Leaflet lorsqu'on revient sur la slide 1
+        if (newIndex === 0 && heroMap) {
+          setTimeout(() => heroMap.invalidateSize(), 120);
+        }
       }
     }, { passive: true });
 
@@ -825,5 +1015,7 @@
       renderTopic(currentTopicIndex);
     });
   </script>
+  <!-- Leaflet.js Script -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 </body>
 </html>
