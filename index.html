@@ -220,224 +220,22 @@
   <script>
     /**
      * =========================================================================
-     * 📚 BASE DE DONNÉES DES SUJETS (Facilement extensible sur GitHub)
-     * Pour ajouter un nouveau sujet, copiez un bloc { ... } ci-dessous.
+     * 📚 BASE DE DONNÉES DES SUJETS (Chargée dynamiquement depuis sujets.json)
      * =========================================================================
      */
-    const SUJETS = [
-      {
-        id: "detroit-malacca",
-        jour: 1,
-        categorie: "Économie",
-        tempsLecture: "2 min",
-        localisation: "Asie du Sud-Est (Malaisie / Indonésie / Singapour)",
-        map: { lat: 2.5, lng: 101.2, zoom: 5, label: "Détroit de Malacca" },
-        titre: "Le Détroit de Malacca : l'artère vitale du commerce mondial",
-        resume: "Un couloir maritime ultra-étroit par lequel transite un tiers des marchandises de la planète et l'énergie de l'Asie.",
-        contexte: {
-          chiffre: "30%",
-          legende: "du commerce maritime mondial transite chaque année par ce détroit de seulement 2,8 km de large à son point le plus étroit.",
-          details: "Reliant l'océan Indien à la mer de Chine méridionale, plus de 90 000 navires y passent chaque année. Pour la Chine, le Japon et la Corée du Sud, c'est un goulet d'étranglement stratégique : près de 80% du pétrole importé par la Chine passe par ici."
-        },
-        acteurs: [
-          {
-            nom: "Chine (Le « dilemme de Malacca »)",
-            role: "Très vulnérable en cas de blocus naval. Pékin investit massivement dans des oléoducs au Myanmar et les Nouvelles Routes de la Soie pour contourner le détroit."
-          },
-          {
-            nom: "Singapour",
-            role: "Cité-État ultra-riche devenue le hub portuaire et financier incontournable à la sortie sud du détroit."
-          },
-          {
-            nom: "États-Unis & Inde",
-            role: "Les marines américaines et indiennes patrouillent à proximité (îles Andaman-et-Nicobar) pour garantir la liberté de navigation et garder un levier stratégique sur Pékin."
-          }
-        ],
-        enjeuDemain: {
-          titre: "Et si ce robinet se fermait ?",
-          texte: "Une crise majeure ou un blocus dans le détroit provoquerait instantanément un choc énergétique mondial et une envolée du prix des produits électroniques, textiles et alimentaires en Europe. Les tensions autour de Taïwan rendent cette route plus surveillée que jamais."
-        },
-        quiz: [
-          {
-            question: "Quelle part du pétrole importé par la Chine transite par le détroit de Malacca ?",
-            options: ["Environ 20%", "Environ 50%", "Près de 80%"],
-            reponse: 2,
-            explication: "Près de 80% des importations pétrolières chinoises passent par Malacca, ce qui explique la crainte stratégique de Pékin."
-          },
-          {
-            question: "Quelle est la largeur minimale du détroit à son point le plus étroit (canal de Phillips) ?",
-            options: ["2,8 km", "25 km", "110 km"],
-            reponse: 0,
-            explication: "À peine 2,8 km de large, ce qui en fait l'un des goulets d'étranglement les plus sensibles du globe."
-          },
-          {
-            question: "Quel projet chinois vise principalement à réduire la dépendance au détroit ?",
-            options: ["Le canal de Panama", "Les Nouvelles Routes de la Soie & oléoducs", "La route maritime du Nord uniquement"],
-            reponse: 1,
-            explication: "Pékin développe des corridors terrestres (Pakistan, Myanmar) pour diversifier ses approvisionnements énergétiques."
-          }
-        ]
-      },
-      {
-        id: "grand-jeu-arctique",
-        jour: 2,
-        categorie: "Climat",
-        tempsLecture: "2 min",
-        localisation: "Pôle Nord / Cercle Arctique",
-        map: { lat: 74.0, lng: 55.0, zoom: 3, label: "Route Maritime du Nord" },
-        titre: "Le Grand Jeu de l'Arctique",
-        resume: "La fonte des glaces ouvre de nouvelles routes maritimes et libère l'accès à des ressources énergétiques colossales.",
-        contexte: {
-          chiffre: "25%",
-          legende: "des réserves mondiales inexplorées de pétrole et de gaz se trouveraient sous les glaces de l'Arctique.",
-          details: "Avec un réchauffement climatique jusqu'à 4 fois plus rapide qu'ailleurs, la banquise recule chaque été. La « Route Maritime du Nord » le long de la Russie permet déjà de relier l'Asie à l'Europe en 35% de temps en moins par rapport au canal de Suez."
-        },
-        acteurs: [
-          {
-            nom: "Russie",
-            role: "Possède la plus longue côte arctique et la flotte de brise-glaces nucléaires la plus puissante au monde pour militariser et contrôler le passage."
-          },
-          {
-            nom: "États-Unis & OTAN",
-            role: "Depuis l'adhésion de la Finlande et de la Suède, 7 des 8 pays arctiques sont membres de l'OTAN, renforçant le face-à-face avec Moscou."
-          },
-          {
-            nom: "Chine (« État proche de l'Arctique »)",
-            role: "Sans avoir de territoire sur place, Pékin investit dans les ports et la « Route de la Soie polaire » pour diversifier son commerce."
-          }
-        ],
-        enjeuDemain: {
-          titre: "Une nouvelle frontière sous tension",
-          texte: "L'Arctique n'est plus un désert gelé paisible : c'est un futur carrefour commercial, une zone de pêche stratégique et un théâtre de déploiement de sous-marins nucléaires. L'exploitation de ses ressources pose aussi un dilemme écologique majeur."
-        },
-        quiz: [
-          {
-            question: "Quel avantage offre la Route Maritime du Nord par rapport au canal de Suez ?",
-            options: ["Elle est plus longue mais plus chaude", "Elle réduit le trajet Asie-Europe d'environ 35%", "Elle évite tout contrôle douanier"],
-            reponse: 1,
-            explication: "En passant par le pôle Nord, les navires raccourcissent fortement la distance entre les ports asiatiques et européens."
-          },
-          {
-            question: "Combien de pays du Conseil de l'Arctique sont désormais membres de l'OTAN ?",
-            options: ["3 sur 8", "5 sur 8", "7 sur 8"],
-            reponse: 2,
-            explication: "Depuis l'entrée de la Finlande et de la Suède, seule la Russie ne fait pas partie de l'OTAN dans le Conseil de l'Arctique."
-          },
-          {
-            question: "Comment la Chine se définit-elle pour justifier ses intérêts dans la région ?",
-            options: ["État proche de l'Arctique", "Propriétaire du pôle Nord", "Zone neutre internationale"],
-            reponse: 0,
-            explication: "Pékin se qualifie d'« État proche de l'Arctique » pour légitimer ses investissements scientifiques et commerciaux."
-          }
-        ]
-      },
-      {
-        id: "guerre-semiconducteurs",
-        jour: 3,
-        categorie: "Tech",
-        tempsLecture: "2 min",
-        localisation: "Taïwan / États-Unis / Chine / Pays-Bas",
-        map: { lat: 23.7, lng: 120.9, zoom: 5, label: "Taïwan (TSMC)" },
-        titre: "La guerre des semi-conducteurs : Taïwan au centre",
-        resume: "Des puces microscopiques devenues l'arme géopolitique la plus convoitée du XXIe siècle.",
-        contexte: {
-          chiffre: "90%",
-          legende: "des puces électroniques les plus avancées au monde (indispensables à l'IA, aux smartphones et à l'armement) sont fabriquées par une seule entreprise : TSMC à Taïwan.",
-          details: "Cette hyper-concentration crée un paradoxe surnommé le « bouclier de silicium » : tant que le monde entier dépend de Taïwan pour ses puces, les puissances occidentales ont un intérêt vital à protéger l'île, tout comme Pékin rêve de la réintégrer."
-        },
-        acteurs: [
-          {
-            nom: "Taïwan (TSMC)",
-            role: "Leader technologique absolu. Ses usines sont si complexes que même les États-Unis et la Chine ne parviennent pas encore à égaler son savoir-faire."
-          },
-          {
-            nom: "États-Unis & Pays-Bas (ASML)",
-            role: "Washington impose des restrictions d'exportation sur les machines de lithographie extrême fabriquées par ASML (Pays-Bas) pour freiner l'IA militaire chinoise."
-          },
-          {
-            nom: "Chine",
-            role: "Investit des centaines de milliards pour atteindre l'autosuffisance technologique et contourner les sanctions américaines."
-          }
-        ],
-        enjeuDemain: {
-          titre: "Le nerf de la guerre du XXIe siècle",
-          texte: "Sans ces puces, l'économie mondiale s'arrêterait en quelques semaines : voitures, hôpitaux, téléphones et systèmes de défense seraient paralysés. La course à la souveraineté industrielle pousse l'Europe et les États-Unis à subventionner massivement de nouvelles usines."
-        },
-        quiz: [
-          {
-            question: "Quelle entreprise taïwanaise produit environ 90% des puces les plus avancées ?",
-            options: ["Samsung", "TSMC", "Intel"],
-            reponse: 1,
-            explication: "Taiwan Semiconductor Manufacturing Company (TSMC) domine largement le marché des puces de pointe."
-          },
-          {
-            question: "Quel pays européen héberge ASML, le monopole mondial des machines de gravure de puces ?",
-            options: ["L'Allemagne", "Les Pays-Bas", "La France"],
-            reponse: 1,
-            explication: "ASML, basé aux Pays-Bas, est la seule entreprise au monde capable de produire des machines EUV de pointe."
-          },
-          {
-            question: "Que désigne l'expression « bouclier de silicium » ?",
-            options: ["Une protection informatique contre les hackers", "La dissuasion économique offerte à Taïwan par ses usines de puces", "Un mur antimissile américain"],
-            reponse: 1,
-            explication: "La dépendance mondiale envers les puces taïwanaises incite la communauté internationale à dissuader toute invasion."
-          }
-        ]
-      },
-      {
-        id: "nil-barrage-renaissance",
-        jour: 4,
-        categorie: "Ressources",
-        tempsLecture: "2 min",
-        localisation: "Afrique de l'Est (Éthiopie / Soudan / Égypte)",
-        map: { lat: 11.21, lng: 35.09, zoom: 5, label: "Barrage de la Renaissance" },
-        titre: "Le Nil et le barrage de la Renaissance en Éthiopie",
-        resume: "Quand un mégaprojet hydroélectrique oppose la soif de développement d'un pays à la survie en eau d'un autre.",
-        contexte: {
-          chiffre: "97%",
-          legende: "des besoins en eau de l'Égypte proviennent du fleuve Nil, qui traverse un pays presque entièrement désertique.",
-          details: "Situé sur le Nil Bleu en Éthiopie, le Grand Barrage de la Renaissance (GERD) est la plus grande centrale hydroélectrique d'Afrique. Il permet à Addis-Abeba d'électrifier des millions de foyers, mais Le Caire craint une baisse dramatique du débit en période de sécheresse."
-        },
-        acteurs: [
-          {
-            nom: "Éthiopie",
-            role: "Considère le barrage comme un projet de fierté nationale indispensable pour sortir de la pauvreté et devenir le premier exportateur d'électricité d'Afrique."
-          },
-          {
-            nom: "Égypte",
-            role: "Invoque des traités historiques (de 1929 et 1959) signés à l'époque coloniale lui garantissant une part majoritaire des eaux du fleuve."
-          },
-          {
-            nom: "Soudan",
-            role: "Coincé entre les deux géants : le barrage pourrait réguler les crues destructrices et fournir de l'électricité, mais il expose aussi ses propres barrages."
-          }
-        ],
-        enjeuDemain: {
-          titre: "Les guerres de l'eau du futur",
-          texte: "Avec la croissance démographique (plus de 110 millions d'Égyptiens et 120 millions d'Éthiopiens) et le changement climatique, le partage des grands fleuves transfrontaliers (Nil, Mékong, Tigre-Euphrate) devient l'une des principales sources de tension géopolitique du siècle."
-        },
-        quiz: [
-          {
-            question: "Quelle part des besoins en eau de l'Égypte dépend directement du Nil ?",
-            options: ["Environ 40%", "Environ 70%", "Près de 97%"],
-            reponse: 2,
-            explication: "L'Égypte est quasi totalement dépendante du Nil pour son agriculture, son eau potable et son économie."
-          },
-          {
-            question: "Quel est l'objectif principal du barrage de la Renaissance (GERD) pour l'Éthiopie ?",
-            options: ["Produire de l'électricité en masse", "Créer une mer intérieure navigable", "Irriguer le désert du Sahara"],
-            reponse: 0,
-            explication: "Le GERD est conçu pour la production hydroélectrique, permettant à l'Éthiopie d'électrifier sa population et d'exporter de l'énergie."
-          },
-          {
-            question: "Quel pays se situe géographiquement entre l'Éthiopie et l'Égypte sur le cours du Nil ?",
-            options: ["Le Kenya", "Le Soudan", "La Libye"],
-            reponse: 1,
-            explication: "Le Soudan est directement en aval du barrage éthiopien et en amont de l'Égypte."
-          }
-        ]
+    let SUJETS = [];
+
+    // Charge sujets.json avec un paramètre anti-cache pour GitHub Pages / iOS
+    async function loadTopics() {
+      try {
+        const res = await fetch(`./sujets.json?t=${Date.now()}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        SUJETS = await res.json();
+      } catch (err) {
+        console.error('Impossible de charger sujets.json :', err);
+        showToast('Erreur de chargement de sujets.json');
       }
-    ];
+    }
 
     /**
      * =========================================================================
@@ -825,6 +623,20 @@
             <div class="p-3.5 rounded-2xl bg-geo-bg border border-slate-800 text-xs text-geo-muted">
               🔥 Ta série quotidienne est à jour dans cet appareil.
             </div>
+            ${topic.pourAllerPlusLoin && topic.pourAllerPlusLoin.length > 0 ? `
+              <div class="text-left space-y-2 pt-1">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-geo-blue px-1">Pour aller plus loin</p>
+                ${topic.pourAllerPlusLoin.map(item => `
+                  <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-geo-bg hover:bg-geo-cardLight border border-slate-700/80 transition">
+                    <div class="min-w-0">
+                      <span class="text-[10px] font-bold uppercase text-geo-amber">${item.type}</span>
+                      <p class="text-xs font-semibold text-geo-text truncate">${item.titre}</p>
+                    </div>
+                    <span class="text-geo-muted text-xs shrink-0">↗</span>
+                  </a>
+                `).join('')}
+              </div>
+            ` : ''}
             <div class="flex flex-col gap-2.5 pt-2">
               <button onclick="renderTopic(${nextTopicIndex})" class="w-full py-3.5 rounded-2xl bg-geo-blue hover:bg-sky-400 text-slate-950 font-bold text-sm transition active:scale-[0.98]">
                 Sujet suivant : ${SUJETS[nextTopicIndex].categorie} →
@@ -1009,10 +821,13 @@
     }
 
     // Initialisation au chargement
-    window.addEventListener('DOMContentLoaded', () => {
+    window.addEventListener('DOMContentLoaded', async () => {
       updateStreakUI();
-      selectInitialTopic();
-      renderTopic(currentTopicIndex);
+      await loadTopics();
+      if (SUJETS.length > 0) {
+        selectInitialTopic();
+        renderTopic(currentTopicIndex);
+      }
     });
   </script>
   <!-- Leaflet.js Script -->
