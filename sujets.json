@@ -408,5 +408,87 @@
         "explication": "Leur faible protection en eaux profondes en fait des cibles stratégiques idéales en cas de conflit pour couper les communications d'un pays."
       }
     ]
+  },
+  {
+    "id": "detroit-de-l-ormuz",
+    "jour": 6,
+    "categorie": "Sécurité",
+    "tempsLecture": "2 min",
+    "localisation": "Golfe Persique",
+    "map": {
+      "lat": 26.5667,
+      "lng": 56.25,
+      "zoom": 6,
+      "label": "Détroit d'Ormuz"
+    },
+    "titre": "Le Détroit d'Ormuz : le goulet d'étranglement énergétique mondial",
+    "resume": "Par ce passage stratégique transite une part majeure du pétrole mondial, faisant de ce détroit l'un des points les plus inflammables de la planète.",
+    "contexte": {
+      "chiffre": "20%",
+      "legende": "De la consommation mondiale de pétrole transitant par ce détroit.",
+      "details": "Long de seulement 50 kilomètres à son point le plus étroit entre l'Iran et Oman, le détroit d'Ormuz est la seule voie maritime permettant d'accéder au Golfe Persique pour les navires pétroliers. Toute perturbation dans cette zone provoque immédiatement des chocs sur les marchés énergétiques mondiaux."
+    },
+    "acteurs": [
+      {
+        "nom": "Iran",
+        "role": "Contrôleur de la rive nord, il menace régulièrement de bloquer le détroit en cas de tensions avec l'Occident."
+      },
+      {
+        "nom": "États-Unis",
+        "role": "Garant de la sécurité maritime et de la libre circulation des flux énergétiques via sa Ve Flotte."
+      },
+      {
+        "nom": "Pays du Golfe (Arabie Saoudite, EAU)",
+        "role": "Principaux exportateurs dont l'économie dépend totalement de la fluidité de ce passage."
+      }
+    ],
+    "enjeuDemain": {
+      "titre": "La diversification des routes et la transition énergétique",
+      "texte": "Alors que les pays producteurs cherchent à construire des oléoducs contournant le détroit pour sécuriser leurs exportations, la transition énergétique mondiale modifie progressivement la valeur géopolitique de cette artère fossile."
+    },
+    "pourAllerPlusLoin": [
+      {
+        "type": "Vidéo",
+        "titre": "Le détroit d'Ormuz expliqué géopolitique",
+        "url": "https://www.youtube.com/results?search_query=detroit+d+ormuz+geopolitique"
+      },
+      {
+        "type": "Article",
+        "titre": "Wikipédia - Détroit d'Ormuz",
+        "url": "https://fr.wikipedia.org/wiki/D%C3%A9troit_d%27Ormuz"
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Quelle proportion du pétrole mondial transite par le détroit d'Ormuz ?",
+        "options": [
+          "Environ 5%",
+          "Environ 20%",
+          "Environ 50%"
+        ],
+        "reponse": 1,
+        "explication": "Environ un cinquième du pétrole consommé dans le monde passe par ce goulet d'étranglement."
+      },
+      {
+        "question": "Quels pays bordent principalement le détroit d'Ormuz au nord et au sud ?",
+        "options": [
+          "L'Irak et le Koweït",
+          "L'Iran et Oman",
+          "Le Qatar et l'Arabie Saoudite"
+        ],
+        "reponse": 1,
+        "explication": "L'Iran se situe sur la rive nord et le Sultanat d'Oman sur la rive sud."
+      },
+      {
+        "question": "Quelle flotte américaine assure principalement la sécurité dans cette zone ?",
+        "options": [
+          "La IIIe Flotte",
+          "La Ve Flotte",
+          "La VIIe Flotte"
+        ],
+        "reponse": 1,
+        "explication": "La Ve Flotte de l'US Navy est basée à Bahreïn et patrouille dans le Golfe Persique et le détroit d'Ormuz."
+      }
+    ]
   }
 ]
