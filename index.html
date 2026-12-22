@@ -503,6 +503,47 @@
       }
     }
 
+    // Met à jour l'affichage de la série quotidienne (streak)
+    function updateStreakUI() {
+      const streak = parseInt(localStorage.getItem(STORAGE_KEYS.STREAK) || '0', 10);
+      const el = document.getElementById('streak-count');
+      if (el) el.textContent = streak;
+    }
+
+    // Marque une capsule comme terminée et met à jour la série quotidienne
+    function markTopicCompleted(topicId) {
+      const completed = getCompletedTopics();
+      const isFirstTime = !completed.includes(topicId);
+
+      if (isFirstTime) {
+        completed.push(topicId);
+        localStorage.setItem(STORAGE_KEYS.COMPLETED_TOPICS, JSON.stringify(completed));
+      }
+
+      const today = new Date().toISOString().split('T')[0];
+      const lastDate = localStorage.getItem(STORAGE_KEYS.LAST_DATE);
+      let streak = parseInt(localStorage.getItem(STORAGE_KEYS.STREAK) || '0', 10);
+
+      if (lastDate !== today) {
+        const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+        streak = (lastDate === yesterday) ? streak + 1 : 1;
+        localStorage.setItem(STORAGE_KEYS.STREAK, String(streak));
+        localStorage.setItem(STORAGE_KEYS.LAST_DATE, today);
+        updateStreakUI();
+      }
+
+      if (typeof window.syncProgressToCloud === 'function') window.syncProgressToCloud();
+      return isFirstTime;
+    }
+
+    // Sélectionne le premier sujet non lu ou le sujet du jour
+    function selectInitialTopic() {
+      if (SUJETS.length === 0) return;
+      const completed = getCompletedTopics();
+      const firstUnread = SUJETS.findIndex(s => !completed.includes(s.id));
+      currentTopicIndex = firstUnread !== -1 ? firstUnread : 0;
+    }
+
     function renderTopic(index) {
       currentTopicIndex = index;
       currentCardIndex = 0;
