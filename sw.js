@@ -1,4 +1,4 @@
-const CACHE = 'geoscroll-v6';
+const CACHE = 'geoscroll-v7';
 const FILES = [
   './',
   './index.html',
@@ -17,7 +17,7 @@ const FILES = [
   './icons/bresil-christ.svg',
   './icons/russie-kremlin.svg',
   './icons/inde-taj.svg',
-  './icons/france-eiffel.svg',
+  './icons/france-eiffel.png',
   './icons/uk-bigben.svg',
   './icons/japon-fuji.svg',
   './icons/chine-muraille.svg',

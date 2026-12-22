@@ -61,11 +61,16 @@ class FrontendStructureTests(unittest.TestCase):
         for emblem_path in emblem_paths:
             emblem = ROOT / emblem_path.removeprefix("./")
             self.assertTrue(emblem.is_file(), f"Missing emblem: {emblem_path}")
-            self.assertIn("<svg", emblem.read_text(encoding="utf-8"))
-            self.assertEqual(
-                ElementTree.parse(emblem).getroot().tag,
-                "{http://www.w3.org/2000/svg}svg",
-            )
+            if emblem.suffix == ".svg":
+                self.assertIn("<svg", emblem.read_text(encoding="utf-8"))
+                self.assertEqual(
+                    ElementTree.parse(emblem).getroot().tag,
+                    "{http://www.w3.org/2000/svg}svg",
+                )
+            elif emblem.suffix == ".png":
+                self.assertEqual(emblem.read_bytes()[:8], b"\x89PNG\r\n\x1a\n")
+            else:
+                self.fail(f"Unsupported emblem format: {emblem_path}")
 
         great_wall = (ROOT / "icons" / "chine-muraille.svg").read_text(
             encoding="utf-8"
