@@ -140,14 +140,22 @@
         </div>
 
         <div class="flex items-center gap-2">
-          <div id="streak-badge" class="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-geo-card border border-slate-700/60 text-xs font-bold text-geo-amber" title="Série de jours consécutifs">
-            <span>🔥</span>
-            <span id="streak-count">0</span>
+          <!-- Badge regroupé Série + XP -->
+          <div id="stats-badge" class="flex items-center gap-2 px-2.5 py-1.5 rounded-full bg-geo-card border border-slate-700/60 text-xs font-bold" title="Série de jours consécutifs & XP total">
+            <span class="flex items-center gap-1 text-geo-amber">
+              <span>🔥</span>
+              <span id="streak-count">0</span>
+            </span>
+            <span class="w-px h-3 bg-slate-700"></span>
+            <span class="flex items-center gap-1 text-geo-blue">
+              <span>⚡</span>
+              <span id="xp-count">0</span>
+            </span>
           </div>
 
-          <button id="open-profile-btn" class="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-geo-card hover:bg-geo-cardLight border border-slate-700/60 text-xs font-bold text-geo-blue transition active:scale-95" title="Profil, Grade & Compte">
-            <span>⚡</span>
-            <span id="xp-count">0</span>
+          <!-- Bouton Badge de Grade (ouvre le Profil) -->
+          <button id="open-profile-btn" class="w-8 h-8 flex items-center justify-center rounded-full bg-geo-card hover:bg-geo-cardLight border border-geo-blue/40 text-sm transition active:scale-95 shadow-sm" title="Mon grade & Compte">
+            <span id="header-grade-badge">🔭</span>
           </button>
 
           <button id="open-library-btn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-geo-card hover:bg-geo-cardLight border border-slate-700/60 text-xs font-semibold text-geo-text transition active:scale-95">
@@ -480,54 +488,18 @@
     }
 
     function updateXPUI() {
+      const xp = getXP();
       const el = document.getElementById('xp-count');
-      if (el) el.textContent = getXP();
-    }
+      if (el) el.textContent = xp;
 
-    function markTopicCompleted(topicId) {
-      const completed = getCompletedTopics();
-      const isFirstTime = !completed.includes(topicId);
-      if (isFirstTime) {
-        completed.push(topicId);
-        localStorage.setItem(STORAGE_KEYS.COMPLETED_TOPICS, JSON.stringify(completed));
-      }
-
-      const today = new Date().toISOString().split('T')[0];
-      const lastDate = localStorage.getItem(STORAGE_KEYS.LAST_DATE);
-      let streak = parseInt(localStorage.getItem(STORAGE_KEYS.STREAK) || '0', 10);
-
-      if (lastDate !== today) {
-        if (lastDate) {
-          const yesterday = new Date();
-          yesterday.setDate(yesterday.getDate() - 1);
-          const yesterdayStr = yesterday.toISOString().split('T')[0];
-          streak = (lastDate === yesterdayStr) ? streak + 1 : 1;
-        } else {
-          streak = 1;
+      const gradeBadge = document.getElementById('header-grade-badge');
+      const profileBtn = document.getElementById('open-profile-btn');
+      if (gradeBadge) {
+        const grade = getGradeInfo(xp);
+        gradeBadge.textContent = grade.current.badge;
+        if (profileBtn) {
+          profileBtn.title = `Niveau ${grade.level} • ${grade.current.nom}`;
         }
-        localStorage.setItem(STORAGE_KEYS.STREAK, String(streak));
-        localStorage.setItem(STORAGE_KEYS.LAST_DATE, today);
-        showToast(`🔥 Série mise à jour : ${streak} jour${streak > 1 ? 's' : ''} !`);
-      }
-
-      updateStreakUI();
-      if (typeof window.syncProgressToCloud === 'function') window.syncProgressToCloud();
-      return isFirstTime;
-    }
-
-    function updateStreakUI() {
-      const streak = parseInt(localStorage.getItem(STORAGE_KEYS.STREAK) || '0', 10);
-      document.getElementById('streak-count').textContent = streak;
-    }
-
-    function selectInitialTopic() {
-      const completed = getCompletedTopics();
-      const firstUnread = SUJETS.findIndex(s => !completed.includes(s.id));
-      if (firstUnread !== -1) {
-        currentTopicIndex = firstUnread;
-      } else {
-        const dayOfYear = Math.floor((new Date() - new Date(new Date().getFullYear(), 0, 0)) / 86400000);
-        currentTopicIndex = dayOfYear % SUJETS.length;
       }
     }
 
