@@ -490,5 +490,87 @@
         "explication": "La Ve Flotte de l'US Navy est basée à Bahreïn et patrouille dans le Golfe Persique et le détroit d'Ormuz."
       }
     ]
+  },
+  {
+    "id": "le-triangle-du-lithium",
+    "jour": 7,
+    "categorie": "Ressources",
+    "tempsLecture": "2 min",
+    "localisation": "Amérique du Sud (Chili, Bolivie, Argentine)",
+    "map": {
+      "lat": -23.5,
+      "lng": -67.5,
+      "zoom": 5,
+      "label": "Triangle du Lithium"
+    },
+    "titre": "Le Triangle du Lithium : l'or blanc de la transition énergétique",
+    "resume": "Au cœur des Andes, la plus grande réserve mondiale de lithium aiguise les rivalités géopolitiques à l'ère du tout-électrique.",
+    "contexte": {
+      "chiffre": "58%",
+      "legende": "Des ressources mondiales de lithium concentrées dans cette région andine.",
+      "details": "Le sous-sol de cette zone aride frontalière entre le Chili, la Bolivie et l'Argentine abrite des lacs de sel gigantesques. Ce lithium est indispensable pour fabriquer les batteries de nos smartphones et de nos véhicules électriques, transformant ces nations en acteurs clés de la diplomatie verte."
+    },
+    "acteurs": [
+      {
+        "nom": "Chili",
+        "role": "Producteur majeur et pragmatique, il cherche à nationaliser partiellement l'exploitation pour garder le contrôle de ses richesses."
+      },
+      {
+        "nom": "Chine",
+        "role": "Premier raffineur mondial, elle investit massivement dans les infrastructures locales pour s'assurer un approvisionnement exclusif."
+      },
+      {
+        "nom": "Communautés locales",
+        "role": "Populations indigènes en première ligne face aux pénuries d'eau engendrées par l'extraction intensive du minerai."
+      }
+    ],
+    "enjeuDemain": {
+      "titre": "L'indépendance énergétique et le défi écologique",
+      "texte": "Alors que la demande mondiale explose, les pays du Triangle du Lithium tentent de s'unir pour peser sur les prix, à l'image d'un cartel du pétrole. Le défi sera d'extraire cette ressource vitale sans détruire les écosystèmes fragiles de la haute cordillère."
+    },
+    "pourAllerPlusLoin": [
+      {
+        "type": "Vidéo",
+        "titre": "Le triangle du lithium la nouvelle guerre froide",
+        "url": "https://www.youtube.com/results?search_query=le+triangle+du+lithium+la+nouvelle+guerre+froide"
+      },
+      {
+        "type": "Article",
+        "titre": "Triangle du lithium - Wikipédia",
+        "url": "https://fr.wikipedia.org/wiki/Triangle_du_lithium"
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Quels sont les trois pays qui composent le Triangle du Lithium ?",
+        "options": [
+          "Brésil, Pérou, Colombie",
+          "Chili, Bolivie, Argentine",
+          "Équateur, Venezuela, Uruguay"
+        ],
+        "reponse": 1,
+        "explication": "Le Chili, la Bolivie et l'Argentine détiennent plus de la moitié des réserves mondiales de lithium dans leurs salars andins."
+      },
+      {
+        "question": "Pourquoi le lithium est-il si stratégique aujourd'hui ?",
+        "options": [
+          "Il sert à fabriquer du carburant d'aviation",
+          "Il est indispensable pour les batteries électriques",
+          "Il est utilisé dans la construction navale"
+        ],
+        "reponse": 1,
+        "explication": "Le lithium est le composant clé des batteries lithium-ion qui alimentent véhicules électriques et appareils portables."
+      },
+      {
+        "question": "Quel problème environnemental majeur pose l'extraction du lithium dans cette région ?",
+        "options": [
+          "La déforestation massive de la forêt amazonienne",
+          "La surconsommation et la contamination de l'eau",
+          "La pollution atmosphérique par les fumées noires"
+        ],
+        "reponse": 1,
+        "explication": "L'extraction par évaporation nécessite d'énormes quantités d'eau dans des régions naturellement arides, menaçant les écosystèmes et l'agriculture locale."
+      }
+    ]
   }
 ]
