@@ -158,6 +158,11 @@
             <span id="header-grade-badge">🔭</span>
           </button>
 
+          <!-- Bouton Boutique des Emblèmes -->
+          <button id="open-shop-btn" class="w-8 h-8 flex items-center justify-center rounded-full bg-geo-card hover:bg-geo-cardLight border border-geo-amber/40 text-sm transition active:scale-95 shadow-sm" title="Boutique des emblèmes">
+            <span>🏛️</span>
+          </button>
+
           <button id="open-library-btn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-geo-card hover:bg-geo-cardLight border border-slate-700/60 text-xs font-semibold text-geo-text transition active:scale-95">
             <svg class="w-3.5 h-3.5 text-geo-blue" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"></path>
@@ -271,6 +276,31 @@
       </div>
     </div>
 
+    <!-- Modale Boutique des Emblèmes -->
+    <div id="shop-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm transition-opacity">
+      <div class="w-full max-w-[480px] max-h-[85dvh] bg-geo-card border-t sm:border border-slate-700/70 rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden shadow-2xl">
+        <div class="flex items-center justify-between px-5 py-4 border-b border-slate-800 bg-gradient-to-r from-geo-card to-[#17213A]">
+          <div>
+            <h2 class="text-base font-extrabold text-geo-text flex items-center gap-2">
+              <span>🏛️</span> Boutique des Emblèmes
+            </h2>
+            <p class="text-xs text-geo-muted">Débloqués selon le PIB & ton grade</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-1 rounded-full bg-geo-blue/15 border border-geo-blue/40 text-geo-blue text-xs font-extrabold">
+              ⚡ <span id="shop-xp-balance">0</span>
+            </span>
+            <button id="close-shop-btn" class="p-2 rounded-full bg-geo-bg text-geo-muted hover:text-white transition">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div id="shop-list" class="overflow-y-auto p-4 grid grid-cols-2 gap-3"></div>
+      </div>
+    </div>
+
     <div id="toast" class="pointer-events-none fixed bottom-6 left-1/2 -translate-x-1/2 z-50 opacity-0 transition-opacity duration-300 px-4 py-2.5 rounded-full bg-geo-cardLight border border-geo-amber/50 text-xs font-semibold text-geo-text shadow-xl">
       Message
     </div>
@@ -345,6 +375,8 @@
         const ref = doc(db, 'users', currentUser.uid);
         await setDoc(ref, {
           xp: parseInt(localStorage.getItem('geoflash_xp') || '0', 10),
+          xpSpent: parseInt(localStorage.getItem('geoflash_xp_spent') || '0', 10),
+          ownedItems: JSON.parse(localStorage.getItem('geoflash_owned_items') || '[]'),
           streak: parseInt(localStorage.getItem('geoflash_streak') || '0', 10),
           lastDate: localStorage.getItem('geoflash_last_completed_date') || null,
           completedTopics: JSON.parse(localStorage.getItem('geoflash_completed_topics') || '[]'),
@@ -362,6 +394,8 @@
         const snap = await getDoc(ref);
 
         const localXP = parseInt(localStorage.getItem('geoflash_xp') || '0', 10);
+        const localXPSpent = parseInt(localStorage.getItem('geoflash_xp_spent') || '0', 10);
+        const localOwned = JSON.parse(localStorage.getItem('geoflash_owned_items') || '[]');
         const localStreak = parseInt(localStorage.getItem('geoflash_streak') || '0', 10);
         const localLastDate = localStorage.getItem('geoflash_last_completed_date') || null;
         const localCompleted = JSON.parse(localStorage.getItem('geoflash_completed_topics') || '[]');
@@ -369,11 +403,15 @@
         if (snap.exists()) {
           const cloud = snap.data();
           const mergedXP = Math.max(localXP, cloud.xp || 0);
+          const mergedXPSpent = Math.max(localXPSpent, cloud.xpSpent || 0);
+          const mergedOwned = Array.from(new Set([...(cloud.ownedItems || []), ...localOwned]));
           const mergedStreak = Math.max(localStreak, cloud.streak || 0);
           const mergedLastDate = [localLastDate, cloud.lastDate].filter(Boolean).sort().pop() || null;
           const mergedCompleted = Array.from(new Set([...(cloud.completedTopics || []), ...localCompleted]));
 
           localStorage.setItem('geoflash_xp', String(mergedXP));
+          localStorage.setItem('geoflash_xp_spent', String(mergedXPSpent));
+          localStorage.setItem('geoflash_owned_items', JSON.stringify(mergedOwned));
           localStorage.setItem('geoflash_streak', String(mergedStreak));
           if (mergedLastDate) localStorage.setItem('geoflash_last_completed_date', mergedLastDate);
           localStorage.setItem('geoflash_completed_topics', JSON.stringify(mergedCompleted));
@@ -443,8 +481,41 @@
       STREAK: 'geoflash_streak',
       LAST_DATE: 'geoflash_last_completed_date',
       COMPLETED_TOPICS: 'geoflash_completed_topics',
-      XP: 'geoflash_xp'
+      XP: 'geoflash_xp',
+      XP_SPENT: 'geoflash_xp_spent',
+      OWNED_ITEMS: 'geoflash_owned_items'
     };
+
+    // Catalogue des emblèmes classés par puissance économique (PIB) et grade requis
+    const SHOP_ITEMS = [
+      { id: 'ethiopie-obelisque', pays: 'Éthiopie', flag: '🇪🇹', nom: "Obélisque d'Aksoum", icon: '🗿', pib: '~160 Md$', minLevel: 1, prix: 40 },
+      { id: 'egypte-pyramide', pays: 'Égypte', flag: '🇪🇬', nom: 'Pyramide de Gizeh', icon: '🔺', pib: '~400 Md$', minLevel: 1, prix: 60 },
+      { id: 'singapour-mbs', pays: 'Singapour', flag: '🇸🇬', nom: 'Marina Bay Sands', icon: '🏙️', pib: '~500 Md$', minLevel: 2, prix: 80 },
+      { id: 'bresil-christ', pays: 'Brésil', flag: '🇧🇷', nom: 'Christ Rédempteur', icon: '🗽', pib: '~2 100 Md$', minLevel: 2, prix: 100 },
+      { id: 'russie-kremlin', pays: 'Russie', flag: '🇷🇺', nom: 'Le Kremlin', icon: '🏰', pib: '~2 000 Md$', minLevel: 3, prix: 130 },
+      { id: 'inde-taj', pays: 'Inde', flag: '🇮🇳', nom: 'Taj Mahal', icon: '🕌', pib: '~3 700 Md$', minLevel: 3, prix: 150 },
+      { id: 'france-eiffel', pays: 'France', flag: '🇫🇷', nom: 'Tour Eiffel', icon: '🗼', pib: '~3 000 Md$', minLevel: 4, prix: 180 },
+      { id: 'uk-bigben', pays: 'Royaume-Uni', flag: '🇬🇧', nom: 'Big Ben', icon: '🕰️', pib: '~3 300 Md$', minLevel: 4, prix: 180 },
+      { id: 'japon-fuji', pays: 'Japon', flag: '🇯🇵', nom: 'Mont Fuji', icon: '🗻', pib: '~4 200 Md$', minLevel: 4, prix: 200 },
+      { id: 'chine-muraille', pays: 'Chine', flag: '🇨🇳', nom: 'Grande Muraille', icon: '🧱', pib: '~18 000 Md$', minLevel: 5, prix: 300 },
+      { id: 'usa-liberte', pays: 'États-Unis', flag: '🇺🇸', nom: 'Statue de la Liberté', icon: '🗽', pib: '~27 000 Md$', minLevel: 5, prix: 350 }
+    ];
+
+    function getOwnedItems() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.OWNED_ITEMS) || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function getXPSpent() {
+      return parseInt(localStorage.getItem(STORAGE_KEYS.XP_SPENT) || '0', 10);
+    }
+
+    function getAvailableXP() {
+      return Math.max(0, getXP() - getXPSpent());
+    }
 
     const GRADES = [
       { min: 0, nom: 'Observateur', badge: '🔭' },
@@ -1090,6 +1161,86 @@
     document.getElementById('close-profile-btn').addEventListener('click', closeProfile);
     document.getElementById('profile-modal').addEventListener('click', (e) => {
       if (e.target.id === 'profile-modal') closeProfile();
+    });
+
+    function openShop() {
+      const xpTotal = getXP();
+      const availableXP = getAvailableXP();
+      const grade = getGradeInfo(xpTotal);
+      const owned = getOwnedItems();
+
+      document.getElementById('shop-xp-balance').textContent = availableXP;
+
+      document.getElementById('shop-list').innerHTML = SHOP_ITEMS.map(item => {
+        const isOwned = owned.includes(item.id);
+        const isUnlocked = grade.level >= item.minLevel;
+        const canAfford = availableXP >= item.prix;
+        const reqGrade = GRADES[item.minLevel - 1];
+
+        let actionHtml = '';
+        if (isOwned) {
+          actionHtml = `<span class="w-full py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[11px] font-bold text-center">✓ Possédé</span>`;
+        } else if (!isUnlocked) {
+          actionHtml = `<span class="w-full py-1.5 rounded-xl bg-slate-800/80 text-geo-muted text-[10px] font-bold text-center">🔒 Niv. ${item.minLevel} (${reqGrade.nom})</span>`;
+        } else {
+          actionHtml = `<button onclick="buyShopItem('${item.id}')" class="w-full py-1.5 rounded-xl text-[11px] font-extrabold transition active:scale-95 ${canAfford ? 'bg-geo-amber hover:bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-500 cursor-not-allowed'}" ${canAfford ? '' : 'disabled'}>⚡ ${item.prix} XP</button>`;
+        }
+
+        return `
+          <div class="p-3 rounded-2xl border flex flex-col justify-between gap-2.5 ${isOwned ? 'bg-geo-cardLight border-emerald-500/40' : isUnlocked ? 'bg-geo-bg border-slate-700/80' : 'bg-geo-bg/60 border-slate-800 opacity-70'}">
+            <div class="text-center space-y-1">
+              <div class="text-3xl leading-none py-1">${item.icon}</div>
+              <p class="text-xs font-extrabold text-geo-text leading-tight">${item.nom}</p>
+              <p class="text-[10px] font-semibold text-geo-blue">${item.flag} ${item.pays}</p>
+              <p class="text-[9px] text-geo-muted">PIB : ${item.pib}</p>
+            </div>
+            ${actionHtml}
+          </div>
+        `;
+      }).join('');
+
+      const modal = document.getElementById('shop-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeShop() {
+      const modal = document.getElementById('shop-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function buyShopItem(itemId) {
+      const item = SHOP_ITEMS.find(i => i.id === itemId);
+      if (!item) return;
+
+      const owned = getOwnedItems();
+      if (owned.includes(itemId)) return;
+
+      const grade = getGradeInfo(getXP());
+      if (grade.level < item.minLevel) {
+        showToast(`Grade Niveau ${item.minLevel} requis !`);
+        return;
+      }
+
+      if (getAvailableXP() < item.prix) {
+        showToast('Pas assez d’XP disponible !');
+        return;
+      }
+
+      owned.push(itemId);
+      localStorage.setItem(STORAGE_KEYS.OWNED_ITEMS, JSON.stringify(owned));
+      localStorage.setItem(STORAGE_KEYS.XP_SPENT, String(getXPSpent() + item.prix));
+
+      if (typeof window.syncProgressToCloud === 'function') window.syncProgressToCloud();
+      showToast(`${item.icon} ${item.nom} ajouté à ta collection !`);
+      openShop();
+    }
+
+    document.getElementById('open-shop-btn').addEventListener('click', openShop);
+    document.getElementById('close-shop-btn').addEventListener('click', closeShop);
+    document.getElementById('shop-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'shop-modal') closeShop();
     });
 
     function showToast(msg) {
