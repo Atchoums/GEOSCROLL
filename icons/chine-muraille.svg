@@ -1,10 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
   <title>Grande Muraille de Chine</title>
-  <desc>Icône vectorielle de la Grande Muraille serpentant sur des montagnes, avec deux tours de guet.</desc>
+  <desc>Illustration vectorielle de la Grande Muraille traversant des collines verdoyantes sous un ciel bleu, avec deux tours de guet.</desc>
   <defs>
+    <clipPath id="scene">
+      <circle cx="32" cy="32" r="29"/>
+    </clipPath>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#56B9E6"/>
+      <stop offset="1" stop-color="#D2F0F6"/>
+    </linearGradient>
     <linearGradient id="mountain" x1="0" y1="16" x2="0" y2="64" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#E9EDE2"/>
-      <stop offset="1" stop-color="#A8B99D"/>
+      <stop stop-color="#71986A"/>
+      <stop offset="1" stop-color="#355E43"/>
     </linearGradient>
     <linearGradient id="wallFace" x1="8" y1="48" x2="55" y2="19" gradientUnits="userSpaceOnUse">
       <stop stop-color="#E7BE86"/>
@@ -12,10 +19,15 @@
     </linearGradient>
   </defs>
 
+  <circle cx="32" cy="32" r="31" fill="#172337" stroke="#F3BD58" stroke-width="1.5"/>
+  <g clip-path="url(#scene)">
+  <path d="M0 0h64v64H0z" fill="url(#sky)"/>
+  <path d="M-2 17c10-8 17 6 28-1s18 2 28-5 15 3 19-1" fill="none" stroke="#fff" stroke-linecap="round" stroke-opacity=".62" stroke-width="3"/>
+
   <!-- Mountain ridges -->
-  <path d="M0 39 8 30 13 33 25 18 32 25 43 12 51 20 57 16 64 22V64H0Z" fill="#E7EBDD"/>
+  <path d="M0 39 8 30 13 33 25 18 32 25 43 12 51 20 57 16 64 22V64H0Z" fill="#A4BD8A"/>
   <path d="M0 48 10 38 17 42 28 28 36 34 47 22 55 27 64 23V64H0Z" fill="url(#mountain)"/>
-  <path d="M0 58 12 49 19 52 30 42 39 46 50 35 58 39 64 36V64H0Z" fill="#91A987"/>
+  <path d="M0 58 12 49 19 52 30 42 39 46 50 35 58 39 64 36V64H0Z" fill="#426C4C"/>
 
   <!-- The wall itself: a raised, winding stone rampart -->
   <path d="M-3 53C5 51 9 44 16 42 22 40 25 44 31 37 36 31 40 33 45 27 50 21 56 24 67 19.5
@@ -60,4 +72,6 @@
     <circle cx="5.1" cy="58.2" r="1.6"/><circle cx="7.3" cy="57.5" r="1.2"/>
     <circle cx="57.5" cy="45.5" r="1.6"/><circle cx="60" cy="44.6" r="1.2"/>
   </g>
+  </g>
+  <circle cx="32" cy="32" r="29" fill="none" stroke="#F3BD58" stroke-opacity=".42" stroke-width=".75"/>
 </svg>

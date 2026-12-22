@@ -2,6 +2,7 @@ import json
 import re
 import unittest
 from pathlib import Path
+from xml.etree import ElementTree
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -61,6 +62,17 @@ class FrontendStructureTests(unittest.TestCase):
             emblem = ROOT / emblem_path.removeprefix("./")
             self.assertTrue(emblem.is_file(), f"Missing emblem: {emblem_path}")
             self.assertIn("<svg", emblem.read_text(encoding="utf-8"))
+            self.assertEqual(
+                ElementTree.parse(emblem).getroot().tag,
+                "{http://www.w3.org/2000/svg}svg",
+            )
+
+        great_wall = (ROOT / "icons" / "chine-muraille.svg").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("<clipPath", great_wall)
+        self.assertIn("<linearGradient", great_wall)
+        self.assertNotIn("<image", great_wall)
 
         christ_emblem = dict(items)["bresil-christ"]
         liberty_emblem = dict(items)["usa-liberte"]
