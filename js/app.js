@@ -636,7 +636,7 @@ function openProfile(defaultTab = 'grade') {
   } else {
     museumList.innerHTML = ownedItems.map(item => `
       <div class="p-3.5 rounded-2xl bg-geo-bg border border-geo-amber/30 text-center space-y-1.5 shadow-sm">
-        <div class="text-3xl leading-none py-1">${item.icon}</div>
+        <img src="${item.emblem}" alt="${item.nom}" class="w-16 h-16 mx-auto object-contain drop-shadow-lg" />
         <p class="text-xs font-extrabold text-geo-text leading-tight">${item.nom}</p>
         <p class="text-[10px] font-semibold text-geo-blue">${item.flag} ${item.pays}</p>
         <p class="text-[9px] text-geo-muted">PIB : ${item.pib}</p>
@@ -688,7 +688,7 @@ function openShop() {
     return `
       <div class="p-3 rounded-2xl border flex flex-col justify-between gap-2.5 ${isOwned ? 'bg-geo-cardLight border-emerald-500/40' : isUnlocked ? 'bg-geo-bg border-slate-700/80' : 'bg-geo-bg/60 border-slate-800 opacity-70'}">
         <div class="text-center space-y-1">
-          <div class="text-3xl leading-none py-1">${item.icon}</div>
+          <img src="${item.emblem}" alt="${item.nom}" class="w-16 h-16 mx-auto object-contain drop-shadow-lg" />
           <p class="text-xs font-extrabold text-geo-text leading-tight">${item.nom}</p>
           <p class="text-[10px] font-semibold text-geo-blue">${item.flag} ${item.pays}</p>
           <p class="text-[9px] text-geo-muted">PIB : ${item.pib}</p>
@@ -732,7 +732,7 @@ function buyShopItem(itemId) {
   localStorage.setItem(STORAGE_KEYS.XP_SPENT, String(getXPSpent() + item.prix));
 
   if (typeof window.syncProgressToCloud === 'function') window.syncProgressToCloud();
-  showToast(`${item.icon} ${item.nom} ajouté à ta collection !`);
+  showToast(`🏛️ ${item.nom} ajouté à ta collection !`);
   openShop();
 }
 

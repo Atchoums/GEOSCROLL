@@ -7,6 +7,7 @@ STRUCTURE
 - js/firebase.js : authentification Google et synchronisation Firestore
 - js/data.js : sujets, grades, emblèmes et constantes
 - js/storage.js : progression et données locales
+- icons/ : emblèmes SVG distincts pour chaque monument de la boutique
 - sujets.json : catalogue des capsules
 - manifest.json, sw.js et icon.svg : installation PWA et cache hors ligne
 - scripts/generate_topic.py : génération quotidienne des sujets

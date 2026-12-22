@@ -48,6 +48,28 @@ class FrontendStructureTests(unittest.TestCase):
                     f"{module_path.name} imports missing asset: {imported_path}",
                 )
 
+    def test_shop_items_have_unique_monument_emblems_precached_for_offline_use(self):
+        data_module = (ROOT / "js" / "data.js").read_text(encoding="utf-8")
+        items = re.findall(
+            r"\{ id: '([^']+)'[^\n]*?emblem: '([^']+)'", data_module
+        )
+        self.assertEqual(len(items), 11)
+
+        emblem_paths = [path for _, path in items]
+        self.assertEqual(len(set(emblem_paths)), len(emblem_paths))
+        for emblem_path in emblem_paths:
+            emblem = ROOT / emblem_path.removeprefix("./")
+            self.assertTrue(emblem.is_file(), f"Missing emblem: {emblem_path}")
+            self.assertIn("<svg", emblem.read_text(encoding="utf-8"))
+
+        christ_emblem = dict(items)["bresil-christ"]
+        liberty_emblem = dict(items)["usa-liberte"]
+        self.assertNotEqual(christ_emblem, liberty_emblem)
+
+        service_worker = (ROOT / "sw.js").read_text(encoding="utf-8")
+        for emblem_path in emblem_paths:
+            self.assertIn(f"'{emblem_path}'", service_worker)
+
 
 if __name__ == "__main__":
     unittest.main()

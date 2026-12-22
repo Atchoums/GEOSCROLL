@@ -1,4 +1,4 @@
-const CACHE = 'geoscroll-v3';
+const CACHE = 'geoscroll-v4';
 const FILES = [
   './',
   './index.html',
@@ -10,7 +10,18 @@ const FILES = [
   './js/firebase.js',
   './js/data.js',
   './js/storage.js',
-  './js/app.js'
+  './js/app.js',
+  './icons/ethiopie-obelisque.svg',
+  './icons/egypte-pyramide.svg',
+  './icons/singapour-mbs.svg',
+  './icons/bresil-christ.svg',
+  './icons/russie-kremlin.svg',
+  './icons/inde-taj.svg',
+  './icons/france-eiffel.svg',
+  './icons/uk-bigben.svg',
+  './icons/japon-fuji.svg',
+  './icons/chine-muraille.svg',
+  './icons/usa-liberte.svg'
 ];
 
 self.addEventListener('install', (event) => {
