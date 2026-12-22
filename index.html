@@ -145,10 +145,10 @@
             <span id="streak-count">0</span>
           </div>
 
-          <div id="xp-badge" class="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-geo-card border border-slate-700/60 text-xs font-bold text-geo-blue" title="Points d'expérience">
+          <button id="open-profile-btn" class="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-geo-card hover:bg-geo-cardLight border border-slate-700/60 text-xs font-bold text-geo-blue transition active:scale-95" title="Profil, Grade & Compte">
             <span>⚡</span>
             <span id="xp-count">0</span>
-          </div>
+          </button>
 
           <button id="open-library-btn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-geo-card hover:bg-geo-cardLight border border-slate-700/60 text-xs font-semibold text-geo-text transition active:scale-95">
             <svg class="w-3.5 h-3.5 text-geo-blue" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -178,18 +178,87 @@
           </button>
         </div>
         <div id="library-list" class="overflow-y-auto p-4 space-y-3"></div>
-        <!-- Bandeau de synchronisation Firebase / Google -->
-        <div id="auth-bar" class="px-4 py-3 bg-geo-bg/90 border-t border-slate-800 flex items-center justify-between gap-3">
-          <div class="flex items-center gap-2 min-w-0">
-            <span id="auth-avatar" class="w-7 h-7 rounded-full bg-geo-cardLight border border-slate-700 flex items-center justify-center text-xs shrink-0">☁️</span>
+      </div>
+    </div>
+
+    <!-- Modale Profil : Niveau en en-tête + onglets Compte & Grade/XP -->
+    <div id="profile-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm transition-opacity">
+      <div class="w-full max-w-[480px] max-h-[85dvh] bg-geo-card border-t sm:border border-slate-700/70 rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden shadow-2xl">
+        <!-- En-tête avec Niveau & Grade -->
+        <div class="flex items-center justify-between px-5 py-4 border-b border-slate-800 bg-gradient-to-r from-geo-card to-[#17213A]">
+          <div class="flex items-center gap-3 min-w-0">
+            <div id="profile-header-badge" class="w-11 h-11 rounded-2xl bg-geo-blue/15 border border-geo-blue/40 flex items-center justify-center text-2xl shrink-0">
+              🔭
+            </div>
             <div class="min-w-0">
-              <p id="auth-status-title" class="text-xs font-bold text-geo-text truncate">Sauvegarde locale</p>
-              <p id="auth-status-sub" class="text-[10px] text-geo-muted truncate">Connecte-toi pour synchroniser</p>
+              <p id="profile-header-level" class="text-[11px] font-bold uppercase tracking-wider text-geo-blue">Niveau 1</p>
+              <h2 id="profile-header-grade" class="text-base font-extrabold text-geo-text truncate">Observateur</h2>
             </div>
           </div>
-          <button id="auth-action-btn" onclick="handleAuthClick()" class="px-3 py-1.5 rounded-full bg-geo-blue hover:bg-sky-400 text-slate-950 text-xs font-bold transition shrink-0 active:scale-95">
+          <button id="close-profile-btn" class="p-2 rounded-full bg-geo-bg text-geo-muted hover:text-white transition shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Onglets -->
+        <div class="grid grid-cols-2 gap-1.5 p-3 bg-geo-bg/60 border-b border-slate-800">
+          <button id="tab-btn-grade" onclick="switchProfileTab('grade')" class="py-2 px-3 rounded-xl text-xs font-bold transition bg-geo-cardLight text-geo-text border border-slate-700/80">
+            Grade & XP
+          </button>
+          <button id="tab-btn-account" onclick="switchProfileTab('account')" class="py-2 px-3 rounded-xl text-xs font-bold transition text-geo-muted hover:text-geo-text">
+            Compte
+          </button>
+        </div>
+
+        <!-- Contenu Onglet : Grade & XP -->
+        <div id="tab-panel-grade" class="overflow-y-auto p-5 space-y-5">
+          <div class="p-4 rounded-2xl bg-geo-bg border border-geo-blue/30 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-geo-muted">XP total gagné</span>
+              <span id="profile-xp-total" class="text-lg font-extrabold text-geo-blue">0 XP</span>
+            </div>
+            <div class="h-2.5 w-full rounded-full bg-slate-800 overflow-hidden">
+              <div id="profile-xp-bar" class="h-full rounded-full bg-gradient-to-r from-geo-blue to-geo-amber transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <p id="profile-xp-next" class="text-xs text-geo-muted">Prochain grade : Attaché d'ambassade</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div class="p-3.5 rounded-2xl bg-geo-bg border border-slate-800 text-center">
+              <p class="text-xl font-extrabold text-geo-amber">🔥 <span id="profile-streak">0</span></p>
+              <p class="text-[11px] font-medium text-geo-muted mt-0.5">Jours de série</p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-geo-bg border border-slate-800 text-center">
+              <p class="text-xl font-extrabold text-emerald-400">✓ <span id="profile-completed">0</span></p>
+              <p class="text-[11px] font-medium text-geo-muted mt-0.5">Capsules lues</p>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-geo-muted px-1">Tous les grades diplomatiques</p>
+            <div id="profile-grades-list" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <!-- Contenu Onglet : Compte -->
+        <div id="tab-panel-account" class="hidden overflow-y-auto p-5 space-y-4">
+          <div class="p-4 rounded-2xl bg-geo-bg border border-slate-800 flex items-center gap-3.5">
+            <span id="auth-avatar" class="w-12 h-12 rounded-2xl bg-geo-cardLight border border-slate-700 flex items-center justify-center text-xl shrink-0 overflow-hidden">☁️</span>
+            <div class="min-w-0 flex-1">
+              <p id="auth-status-title" class="text-sm font-bold text-geo-text truncate">Sauvegarde locale</p>
+              <p id="auth-status-sub" class="text-xs text-geo-muted truncate">Connecte-toi pour synchroniser</p>
+            </div>
+          </div>
+
+          <button id="auth-action-btn" onclick="handleAuthClick()" class="w-full py-3 px-4 rounded-2xl bg-geo-blue hover:bg-sky-400 text-slate-950 text-sm font-bold transition active:scale-[0.98]">
             Google
           </button>
+
+          <p class="text-[11px] text-geo-muted leading-relaxed px-1">
+            La connexion Google synchronise automatiquement tes <strong class="text-slate-300">XP</strong>, ta <strong class="text-slate-300">série 🔥</strong> et tes <strong class="text-slate-300">capsules lues</strong> entre ton téléphone et ton ordinateur.
+          </p>
         </div>
       </div>
     </div>
@@ -937,6 +1006,77 @@
     document.getElementById('close-library-btn').addEventListener('click', closeLibrary);
     document.getElementById('library-modal').addEventListener('click', (e) => {
       if (e.target.id === 'library-modal') closeLibrary();
+    });
+
+    function switchProfileTab(tab) {
+      const isGrade = tab === 'grade';
+      document.getElementById('tab-panel-grade').classList.toggle('hidden', !isGrade);
+      document.getElementById('tab-panel-account').classList.toggle('hidden', isGrade);
+
+      const btnGrade = document.getElementById('tab-btn-grade');
+      const btnAccount = document.getElementById('tab-btn-account');
+
+      const activeClass = 'py-2 px-3 rounded-xl text-xs font-bold transition bg-geo-cardLight text-geo-text border border-slate-700/80';
+      const inactiveClass = 'py-2 px-3 rounded-xl text-xs font-bold transition text-geo-muted hover:text-geo-text';
+
+      btnGrade.className = isGrade ? activeClass : inactiveClass;
+      btnAccount.className = isGrade ? inactiveClass : activeClass;
+    }
+
+    function openProfile(defaultTab = 'grade') {
+      const xp = getXP();
+      const grade = getGradeInfo(xp);
+      const streak = parseInt(localStorage.getItem(STORAGE_KEYS.STREAK) || '0', 10);
+      const completedCount = getCompletedTopics().length;
+
+      document.getElementById('profile-header-badge').textContent = grade.current.badge;
+      document.getElementById('profile-header-level').textContent = `Niveau ${grade.level}`;
+      document.getElementById('profile-header-grade').textContent = grade.current.nom;
+
+      document.getElementById('profile-xp-total').textContent = `${xp} XP`;
+      document.getElementById('profile-xp-bar').style.width = `${grade.progress}%`;
+      document.getElementById('profile-xp-next').innerHTML = grade.next
+        ? `${xp} / ${grade.next.min} XP — Prochain grade : <strong class="text-slate-200">${grade.next.nom}</strong>`
+        : `${xp} XP — Grade maximal atteint !`;
+
+      document.getElementById('profile-streak').textContent = streak;
+      document.getElementById('profile-completed').textContent = completedCount;
+
+      document.getElementById('profile-grades-list').innerHTML = GRADES.map((g, i) => {
+        const unlocked = xp >= g.min;
+        const isCurrent = g.nom === grade.current.nom;
+        return `
+          <div class="flex items-center justify-between p-3 rounded-2xl border ${isCurrent ? 'bg-geo-cardLight border-geo-blue/50' : 'bg-geo-bg border-slate-800'} ${unlocked ? '' : 'opacity-50'}">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="text-lg shrink-0">${g.badge}</span>
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-geo-text truncate">Niv. ${i + 1} • ${g.nom}</p>
+                <p class="text-[10px] text-geo-muted">${g.min} XP requis</p>
+              </div>
+            </div>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${unlocked ? 'bg-emerald-500/15 text-emerald-400' : 'bg-slate-800 text-geo-muted'}">
+              ${isCurrent ? 'Actuel' : unlocked ? '✓' : 'Verrouillé'}
+            </span>
+          </div>
+        `;
+      }).join('');
+
+      switchProfileTab(defaultTab);
+      const modal = document.getElementById('profile-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeProfile() {
+      const modal = document.getElementById('profile-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('open-profile-btn').addEventListener('click', () => openProfile('grade'));
+    document.getElementById('close-profile-btn').addEventListener('click', closeProfile);
+    document.getElementById('profile-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'profile-modal') closeProfile();
     });
 
     function showToast(msg) {
