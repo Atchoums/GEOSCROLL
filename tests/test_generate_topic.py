@@ -66,7 +66,34 @@ class GenerateTopicTests(unittest.TestCase):
 
     def test_interactions_api_response_is_appended_with_next_day(self):
         existing_topics = [{"jour": 4, "titre": "Sujet déjà publié"}]
-        generated_topic = {"jour": 999, "titre": "Nouveau sujet"}
+        generated_topic = {
+            "id": "nouveau-sujet",
+            "jour": 999,
+            "categorie": "Tech",
+            "tempsLecture": "2 min",
+            "localisation": "Paris",
+            "map": {"lat": 48.8566, "lng": 2.3522, "zoom": 5, "label": "Paris"},
+            "titre": "Nouveau sujet",
+            "resume": "Résumé du sujet.",
+            "contexte": {
+                "chiffre": "42%",
+                "legende": "Légende du chiffre.",
+                "details": "Détails du contexte.",
+            },
+            "acteurs": [{"nom": "Acteur", "role": "Rôle."}],
+            "enjeuDemain": {"titre": "Enjeu", "texte": "Texte de l'enjeu."},
+            "pourAllerPlusLoin": [
+                {"type": "Article", "titre": "Référence", "url": "https://example.com"}
+            ],
+            "quiz": [
+                {
+                    "question": "Question ?",
+                    "options": ["A", "B"],
+                    "reponse": 0,
+                    "explication": "Explication.",
+                }
+            ],
+        }
         with self.run_generator(
             [self.make_response(generated_topic)], existing_topics
         ) as (error, urlopen, sleep, topics_path, _):
@@ -86,12 +113,67 @@ class GenerateTopicTests(unittest.TestCase):
             self.assertEqual(
                 request_payload["response_format"]["mime_type"], "application/json"
             )
+            schema = request_payload["response_format"]["schema"]
+            expected_fields = {
+                "id",
+                "jour",
+                "categorie",
+                "tempsLecture",
+                "localisation",
+                "map",
+                "titre",
+                "resume",
+                "contexte",
+                "acteurs",
+                "enjeuDemain",
+                "pourAllerPlusLoin",
+                "quiz",
+            }
+            self.assertEqual(set(schema["required"]), expected_fields)
+            self.assertTrue(expected_fields.issubset(schema["properties"]))
+            self.assertEqual(
+                schema["properties"]["titre"],
+                {"type": "string", "minLength": 1},
+            )
+            self.assertEqual(
+                schema["properties"]["contexte"]["properties"].keys(),
+                {"chiffre", "legende", "details"},
+            )
+            self.assertEqual(
+                schema["properties"]["quiz"]["items"]["properties"].keys(),
+                {"question", "options", "reponse", "explication"},
+            )
 
             saved_topics = json.loads(topics_path.read_text(encoding="utf-8"))
             self.assertEqual(len(saved_topics), 2)
             self.assertEqual(saved_topics[0], existing_topics[0])
-            self.assertEqual(saved_topics[1]["titre"], "Nouveau sujet")
-            self.assertEqual(saved_topics[1]["jour"], 5)
+            self.assertEqual(
+                saved_topics[1], {**generated_topic, "jour": 5}
+            )
+
+    def test_rejects_missing_title_without_modifying_topics(self):
+        existing_topics = [{"jour": 4, "titre": "Sujet déjà publié"}]
+        with self.run_generator(
+            [self.make_response({"jour": 5})], existing_topics
+        ) as (error, _, _, topics_path, _):
+            self.assertIsInstance(error, ValueError)
+            self.assertIn('"titre"', str(error))
+            self.assertEqual(
+                json.loads(topics_path.read_text(encoding="utf-8")),
+                existing_topics,
+            )
+
+    def test_rejects_blank_title_without_modifying_topics(self):
+        existing_topics = [{"jour": 4, "titre": "Sujet déjà publié"}]
+        with self.run_generator(
+            [self.make_response({"titre": "   "})], existing_topics
+        ) as (error, _, _, topics_path, _):
+            self.assertIsInstance(error, ValueError)
+            self.assertIn('"titre"', str(error))
+            self.assertEqual(
+                json.loads(topics_path.read_text(encoding="utf-8")),
+                existing_topics,
+            )
 
     def test_retries_429_and_server_error_with_ten_minute_delays(self):
         generated_topic = {"jour": 999, "titre": "Nouveau sujet"}

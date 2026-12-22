@@ -76,6 +76,18 @@ def request_gemini(req):
         time.sleep(RETRY_DELAY_SECONDS)
 
 
+def validate_topic(topic):
+    if not isinstance(topic, dict):
+        raise ValueError("Le sujet généré doit être un objet JSON.")
+
+    title = topic.get("titre")
+    if not isinstance(title, str) or not title.strip():
+        raise ValueError(
+            'Le sujet généré doit contenir un champ "titre" sous forme de '
+            "chaîne non vide."
+        )
+
+
 # 1. Charger les sujets existants pour éviter les doublons et incrémenter le jour
 with open(JSON_PATH, "r", encoding="utf-8") as f:
     sujets = json.load(f)
@@ -158,7 +170,104 @@ payload = {
     "response_format": {
         "type": "text",
         "mime_type": "application/json",
-        "schema": {"type": "object"}
+        "schema": {
+            "type": "object",
+            "properties": {
+                "id": {"type": "string"},
+                "jour": {"type": "integer"},
+                "categorie": {"type": "string"},
+                "tempsLecture": {"type": "string"},
+                "localisation": {"type": "string"},
+                "map": {
+                    "type": "object",
+                    "properties": {
+                        "lat": {"type": "number"},
+                        "lng": {"type": "number"},
+                        "zoom": {"type": "integer"},
+                        "label": {"type": "string"},
+                    },
+                    "required": ["lat", "lng", "zoom", "label"],
+                },
+                "titre": {"type": "string", "minLength": 1},
+                "resume": {"type": "string"},
+                "contexte": {
+                    "type": "object",
+                    "properties": {
+                        "chiffre": {"type": "string"},
+                        "legende": {"type": "string"},
+                        "details": {"type": "string"},
+                    },
+                    "required": ["chiffre", "legende", "details"],
+                },
+                "acteurs": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "nom": {"type": "string"},
+                            "role": {"type": "string"},
+                        },
+                        "required": ["nom", "role"],
+                    },
+                },
+                "enjeuDemain": {
+                    "type": "object",
+                    "properties": {
+                        "titre": {"type": "string"},
+                        "texte": {"type": "string"},
+                    },
+                    "required": ["titre", "texte"],
+                },
+                "pourAllerPlusLoin": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "type": {"type": "string"},
+                            "titre": {"type": "string"},
+                            "url": {"type": "string"},
+                        },
+                        "required": ["type", "titre", "url"],
+                    },
+                },
+                "quiz": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "question": {"type": "string"},
+                            "options": {
+                                "type": "array",
+                                "items": {"type": "string"},
+                            },
+                            "reponse": {"type": "integer"},
+                            "explication": {"type": "string"},
+                        },
+                        "required": [
+                            "question",
+                            "options",
+                            "reponse",
+                            "explication",
+                        ],
+                    },
+                },
+            },
+            "required": [
+                "id",
+                "jour",
+                "categorie",
+                "tempsLecture",
+                "localisation",
+                "map",
+                "titre",
+                "resume",
+                "contexte",
+                "acteurs",
+                "enjeuDemain",
+                "pourAllerPlusLoin",
+                "quiz",
+            ],
+        },
     }
 }
 
@@ -182,6 +291,7 @@ raw_text = "".join(
     if content.get("type") == "text"
 ).strip()
 new_topic = json.loads(raw_text)
+validate_topic(new_topic)
 
 # Sécurité : forcer le numéro du jour
 new_topic["jour"] = next_jour
