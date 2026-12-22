@@ -1,1 +1,72 @@
-const CACHE='geoscroll-v1';const FILES=['./','./index.html','./manifest.json','./icon.svg'];self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES))));self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));self.addEventListener('fetch',e=>{if(e.request.method==='GET')e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{const copy=res.clone();caches.open(CACHE).then(c=>c.put(e.request,copy));return res}).catch(()=>caches.match('./index.html'))))});
+const CACHE = 'geoscroll-v2';
+const FILES = [
+  './',
+  './index.html',
+  './manifest.json',
+  './icon.svg',
+  './sujets.json',
+  './css/styles.css',
+  './js/tailwind-config.js',
+  './js/firebase.js',
+  './js/data.js',
+  './js/storage.js',
+  './js/app.js'
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(FILES)));
+});
+
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(
+        keys
+          .filter((key) => key.startsWith('geoscroll-') && key !== CACHE)
+          .map((key) => caches.delete(key))
+      ))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+
+  const isTopicsRequest = new URL(event.request.url).pathname.endsWith('/sujets.json');
+  if (isTopicsRequest) {
+    event.respondWith(
+      fetch(event.request)
+        .then((response) => {
+          if (!response.ok) return response;
+          return caches.open(CACHE)
+            .then((cache) => cache.put('./sujets.json', response.clone()))
+            .then(() => response);
+        })
+        .catch((error) => caches.match('./sujets.json').then((cached) => {
+          if (cached) return cached;
+          throw error;
+        }))
+    );
+    return;
+  }
+
+  event.respondWith(
+    caches.match(event.request).then((cached) => {
+      if (cached) return cached;
+
+      return fetch(event.request)
+        .then((response) => {
+          const copy = response.clone();
+          caches.open(CACHE).then((cache) => cache.put(event.request, copy));
+          return response;
+        })
+        .catch((error) => {
+          if (event.request.mode === 'navigate') {
+            return caches.match('./index.html');
+          }
+          throw error;
+        });
+    })
+  );
+});

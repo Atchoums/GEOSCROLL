@@ -1,25 +1,32 @@
-GEOSCROLL — prototype mobile installable
+GéoFlash — application web installable
 
-CONTENU
-- index.html : application complète (HTML/CSS/JavaScript)
-- manifest.json : métadonnées d'installation PWA
-- sw.js : cache hors-ligne de l'application
-- icon.svg : icône
+STRUCTURE
+- index.html : structure HTML de l'application
+- css/styles.css : styles personnalisés, animations et carte Leaflet
+- js/app.js : interface, cartes, quiz, boutique et profil
+- js/firebase.js : authentification Google et synchronisation Firestore
+- js/data.js : sujets, grades, emblèmes et constantes
+- js/storage.js : progression et données locales
+- sujets.json : catalogue des capsules
+- manifest.json, sw.js et icon.svg : installation PWA et cache hors ligne
+- scripts/generate_topic.py : génération quotidienne des sujets
+- tests/ : tests du générateur et de la structure web
 
-POUR TESTER
-1. Décompressez le dossier.
-2. Ouvrez index.html dans un navigateur pour un aperçu.
-3. Pour l'installation PWA et le mode hors-ligne, hébergez le dossier sur un site HTTPS.
-   Exemples : GitHub Pages, Netlify ou Vercel.
-4. Sur iPhone : ouvrez l'adresse dans Safari > Partager > Sur l'écran d'accueil.
-   Sur Android : ouvrez dans Chrome > menu > Installer l'application / Ajouter à l'écran d'accueil.
+LANCEMENT LOCAL
+Les modules JavaScript nécessitent un serveur HTTP : ne pas ouvrir index.html
+directement avec le protocole file://.
 
-DONNÉES
-Les favoris, capsules apprises et jours actifs sont enregistrés localement dans le navigateur
-(localStorage). Ils ne sont pas synchronisés entre appareils et peuvent être effacés si les
-données du navigateur sont supprimées.
+    python -m http.server 8000
+
+Ouvrez ensuite http://localhost:8000. Pour installer la PWA et utiliser le service
+worker hors localhost, hébergez l'application en HTTPS.
+
+PROGRESSION ET GÉNÉRATION
+La progression est conservée dans localStorage et peut être synchronisée avec
+Google/Firestore depuis l'onglet Compte. L'action GitHub quotidienne de génération
+requiert le secret GEMINI_API_KEY.
 
 NOTE ÉDITORIALE
-Le prototype contient huit capsules pédagogiques de fond. Les enjeux géopolitiques évoluent :
-vérifiez les sources et les dates avant d'utiliser ces fiches pour commenter l'actualité.
-Les quiz testent la compréhension des mécanismes, pas l'adhésion à une interprétation unique.
+Les enjeux géopolitiques évoluent : vérifiez les sources et les dates avant
+d'utiliser ces fiches pour commenter l'actualité. Les quiz évaluent la compréhension
+des mécanismes, pas l'adhésion à une interprétation unique.
