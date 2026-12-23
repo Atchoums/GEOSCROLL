@@ -572,5 +572,87 @@
         "explication": "L'extraction par évaporation nécessite d'énormes quantités d'eau dans des régions naturellement arides, menaçant les écosystèmes et l'agriculture locale."
       }
     ]
+  },
+  {
+    "id": "canal-de-panama-secheresse",
+    "jour": 8,
+    "categorie": "Économie",
+    "tempsLecture": "2 min",
+    "localisation": "Panama, Amérique Centrale",
+    "map": {
+      "lat": 9.08,
+      "lng": -79.68,
+      "zoom": 7,
+      "label": "Canal de Panama"
+    },
+    "titre": "Le Canal de Panama à sec : la faille du commerce mondial",
+    "resume": "Touché par une sécheresse historique, le canal de Panama limite le passage des navires et perturbe les chaînes d'approvisionnement mondiales.",
+    "contexte": {
+      "chiffre": "36%",
+      "legende": "Réduction du nombre de navires autorisés à transiter quotidiennement lors des pires restrictions.",
+      "details": "Artère essentielle reliant l'océan Atlantique à l'océan Pacifique, le canal de Panama fonctionne grâce à un système d'écluses alimenté par l'eau douce des lacs environnants. Le changement climatique et le phénomène El Niño ont provoqué un déficit pluviométrique inédit, forçant l'autorité du canal à restreindre le tirant d'eau et le nombre de traversées."
+    },
+    "acteurs": [
+      {
+        "nom": "Autorité du Canal de Panama",
+        "role": "Gère l'infrastructure et arbitre entre la préservation de l'eau potable pour la population et les besoins du commerce."
+      },
+      {
+        "nom": "États-Unis",
+        "role": "Premier utilisateur du canal, dépendant de cette route pour l'acheminement de ses marchandises entre ses côtes."
+      },
+      {
+        "nom": "Armateurs internationaux",
+        "role": "Subissent des retards importants et des surcoûts liés aux files d'attente ou au choix forcé de routes alternatives."
+      }
+    ],
+    "enjeuDemain": {
+      "titre": "L'adaptation climatique des routes maritimes",
+      "texte": "Pour éviter la paralysie durable de cette artère commerciale, le Panama doit investir massivement dans de nouvelles sources d'approvisionnement en eau et moderniser ses infrastructures pour faire face à la raréfaction des ressources."
+    },
+    "pourAllerPlusLoin": [
+      {
+        "type": "Vidéo",
+        "titre": "Pourquoi le Canal de Panama manque d'eau",
+        "url": "https://www.youtube.com/results?search_query=canal+de+panama+secheresse"
+      },
+      {
+        "type": "Article",
+        "titre": "Canal de Panama - Wikipédia",
+        "url": "https://fr.wikipedia.org/wiki/Canal_de_Panama"
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Quel type d'eau est nécessaire pour faire fonctionner les écluses du canal de Panama ?",
+        "options": [
+          "De l'eau de mer",
+          "De l'eau douce",
+          "De l'eau déminéralisée"
+        ],
+        "reponse": 1,
+        "explication": "Le canal utilise l'eau douce provenant des lacs artificiels et des rivières de la région pour remplir ses écluses."
+      },
+      {
+        "question": "Quel phénomène climatique a aggravé la sécheresse au Panama récemment ?",
+        "options": [
+          "La Niña",
+          "El Niño",
+          "La mousson"
+        ],
+        "reponse": 1,
+        "explication": "Le phénomène El Niño accentue la sécheresse dans cette région d'Amérique centrale, réduisant les niveaux d'eau."
+      },
+      {
+        "question": "Quels sont les deux océans reliés par le canal de Panama ?",
+        "options": [
+          "L'océan Atlantique et l'océan Pacifique",
+          "L'océan Indien et l'océan Pacifique",
+          "L'océan Arctique et l'océan Atlantique"
+        ],
+        "reponse": 0,
+        "explication": "Le canal offre un raccourci crucial entre l'océan Atlantique et l'océan Pacifique, évitant de contourner le cap Horn."
+      }
+    ]
   }
 ]
