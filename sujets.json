@@ -654,5 +654,87 @@
         "explication": "Le canal offre un raccourci crucial entre l'océan Atlantique et l'océan Pacifique, évitant de contourner le cap Horn."
       }
     ]
+  },
+  {
+    "id": "le-canal-de-suez-artere-fragile",
+    "jour": 9,
+    "categorie": "Économie",
+    "tempsLecture": "2 min",
+    "localisation": "Égypte",
+    "map": {
+      "lat": 30.5852,
+      "lng": 32.326,
+      "zoom": 6,
+      "label": "Canal de Suez"
+    },
+    "titre": "Le Canal de Suez : l'artère sous tension du commerce mondial",
+    "resume": "Voie de passage incontournable reliant l'Europe à l'Asie, le canal de Suez subit de plein fouet les crises géopolitiques régionales et les vulnérabilités de la chaîne logistique mondiale.",
+    "contexte": {
+      "chiffre": "12%",
+      "legende": "Du commerce mondial transite par cette voie navigable artificielle chaque année.",
+      "details": "Inauguré en 1869, le canal de Suez permet aux navires de relier la mer Méditerranée à la mer Rouge sans contourner le continent africain. C'est un raccourci vital qui conditionne la fluidité des flux de marchandises et d'énergie entre l'Asie et l'Europe."
+    },
+    "acteurs": [
+      {
+        "nom": "Autorité du Canal de Suez (SCA)",
+        "role": "Gère et entretient l'infrastructure tout en percevant des revenus majeurs pour l'économie égyptienne."
+      },
+      {
+        "nom": "Armateurs internationaux",
+        "role": "Cherchent à optimiser leurs coûts mais doivent faire face aux risques sécuritaires et aux fermetures soudaines."
+      },
+      {
+        "nom": "Houthis du Yémen",
+        "role": "Menacent la navigation en mer Rouge, obligeant de nombreux navires à contourner l'Afrique par le cap de Bonne-Espérance."
+      }
+    ],
+    "enjeuDemain": {
+      "titre": "La résilience des routes maritimes face à l'instabilité",
+      "texte": "Alors que les tensions géopolitiques s'accumulent au Moyen-Orient, la dépendance excessive à l'égard de quelques goulots d'étranglement maritimes fragilise l'économie mondiale. L'avenir réside dans la diversification des routes et la sécurisation accrue des mers."
+    },
+    "pourAllerPlusLoin": [
+      {
+        "type": "Vidéo",
+        "titre": "L'importance stratégique du canal de Suez pour l'économie mondiale",
+        "url": "https://www.youtube.com/results?search_query=canal+de+suez+geopolitique"
+      },
+      {
+        "type": "Article",
+        "titre": "Canal de Suez - Wikipédia",
+        "url": "https://fr.wikipedia.org/wiki/Canal_de_Suez"
+      }
+    ],
+    "quiz": [
+      {
+        "question": "En quelle année le canal de Suez a-t-il été inauguré ?",
+        "options": [
+          "1848",
+          "1869",
+          "1914"
+        ],
+        "reponse": 1,
+        "explication": "Le canal a été inauguré en 1869 après environ dix ans de travaux colossaux."
+      },
+      {
+        "question": "Quelle mer le canal de Suez relie-t-il à la mer Méditerranée ?",
+        "options": [
+          "La mer Noire",
+          "La mer Caspienne",
+          "La mer Rouge"
+        ],
+        "reponse": 2,
+        "explication": "Il relie la Méditerranée à la mer Rouge, offrant un passage direct vers l'océan Indien."
+      },
+      {
+        "question": "Quel pourcentage approximatif du commerce mondial passe par Suez ?",
+        "options": [
+          "3%",
+          "12%",
+          "25%"
+        ],
+        "reponse": 1,
+        "explication": "Environ 12 % du volume du commerce mondial transite par cette infrastructure."
+      }
+    ]
   }
 ]
