@@ -1,5 +1,6 @@
 import './firebase.js';
 import { GRADES, SHOP_ITEMS, STORAGE_KEYS, TOTAL_CARDS } from './data.js';
+import { calculateQuizXP, GENERAL_QUIZ_QUESTION_COUNT, selectRandomQuestions } from './quiz.js';
 import {
   addXP,
   getAvailableXP,
@@ -16,6 +17,7 @@ let SUJETS = [];
 let currentTopicIndex = 0;
 let currentCardIndex = 0;
 let quizState = { questionIndex: 0, score: 0, answered: false };
+let generalQuizState = { questions: [], questionIndex: 0, score: 0, answered: false };
 let heroMap = null;
 let heroMapUnlocked = false;
 
@@ -332,9 +334,7 @@ function renderQuiz() {
     const isFirstTime = markTopicCompleted(topic.id);
 
     const xpLecture = isFirstTime ? 20 : 0;
-    const xpQuiz = score * 10;
-    const xpBonus = score === total ? 15 : 0;
-    const gainedXP = xpLecture + xpQuiz + xpBonus;
+    const gainedXP = xpLecture + calculateQuizXP(score, total);
     const totalXP = addXP(gainedXP);
     const grade = getGradeInfo(totalXP);
 
@@ -475,6 +475,136 @@ function nextQuestion() {
   renderQuiz();
 }
 
+function startGeneralQuiz() {
+  if (SUJETS.length === 0) {
+    showToast('Les questions ne sont pas encore disponibles.');
+    return;
+  }
+
+  closeLibrary();
+  generalQuizState = {
+    questions: selectRandomQuestions(SUJETS),
+    questionIndex: 0,
+    score: 0,
+    answered: false
+  };
+  const modal = document.getElementById('general-quiz-modal');
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+  renderGeneralQuiz();
+}
+
+function renderGeneralQuiz() {
+  const { questions, questionIndex, score } = generalQuizState;
+  const container = document.getElementById('general-quiz-content');
+
+  if (questionIndex >= questions.length) {
+    const gainedXP = calculateQuizXP(score, GENERAL_QUIZ_QUESTION_COUNT);
+    const totalXP = addXP(gainedXP);
+    const grade = getGradeInfo(totalXP);
+    container.innerHTML = `
+      <div class="rounded-3xl bg-geo-card border border-slate-700/70 p-6 text-center space-y-5 shadow-xl">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-geo-amber/15 border border-geo-amber/40 flex items-center justify-center text-3xl">
+          ${score === GENERAL_QUIZ_QUESTION_COUNT ? '🏆' : '🎯'}
+        </div>
+        <div>
+          <p class="text-xs font-bold uppercase tracking-widest text-geo-amber">Quiz XP terminé</p>
+          <h3 class="text-3xl font-extrabold text-geo-text mt-1">${score} / ${GENERAL_QUIZ_QUESTION_COUNT}</h3>
+          <p class="text-sm text-slate-300 mt-2">Tu gagnes de l'XP à chaque quiz, même en rejouant un sujet.</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-geo-bg border border-geo-blue/30 text-left space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-lg">${grade.current.badge}</span>
+              <div class="min-w-0">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-geo-blue">Niveau ${grade.level}</p>
+                <p class="text-xs font-bold text-geo-text truncate">${grade.current.nom}</p>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-geo-blue/15 text-geo-blue text-xs font-extrabold shrink-0">+${gainedXP} XP</span>
+          </div>
+          <p class="text-[11px] text-geo-muted">${totalXP} XP au total</p>
+        </div>
+        <div class="flex flex-col gap-2.5 pt-2">
+          <button onclick="replayGeneralQuiz()" class="w-full py-3.5 rounded-2xl bg-geo-blue hover:bg-sky-400 text-slate-950 font-bold text-sm transition active:scale-[0.98]">
+            Rejouer un quiz XP
+          </button>
+          <button onclick="closeGeneralQuiz()" class="w-full py-3 rounded-2xl bg-geo-bg hover:bg-geo-cardLight border border-slate-700 text-geo-text font-semibold text-xs transition">
+            Fermer
+          </button>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  const question = questions[questionIndex];
+  container.innerHTML = `
+    <div class="rounded-3xl bg-geo-card border border-slate-800 p-5 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-bold uppercase tracking-widest text-geo-amber">Quiz XP</span>
+        <span class="text-xs font-semibold text-geo-muted">Question ${questionIndex + 1} / ${GENERAL_QUIZ_QUESTION_COUNT}</span>
+      </div>
+      <h3 class="text-base sm:text-lg font-bold text-geo-text leading-snug">${question.question}</h3>
+      <div class="space-y-2.5 pt-1">
+        ${question.options.map((option, index) => `
+          <button onclick="answerGeneralQuestion(${index})" id="general-opt-${index}" class="w-full text-left p-3.5 rounded-2xl bg-geo-bg hover:bg-geo-cardLight border border-slate-700/80 text-sm font-medium text-geo-text transition active:scale-[0.99]">
+            ${option}
+          </button>
+        `).join('')}
+      </div>
+      <div id="general-quiz-explanation" class="hidden pt-2 space-y-3">
+        <p id="general-explanation-text" class="text-xs text-slate-200 leading-relaxed p-3 rounded-xl bg-geo-bg border border-slate-700"></p>
+        <button onclick="nextGeneralQuestion()" class="w-full py-3 rounded-2xl bg-geo-amber hover:bg-amber-400 text-slate-950 font-bold text-sm transition active:scale-[0.98]">
+          ${questionIndex + 1 === GENERAL_QUIZ_QUESTION_COUNT ? 'Voir mon score →' : 'Question suivante →'}
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function answerGeneralQuestion(selectedIndex) {
+  if (generalQuizState.answered) return;
+  generalQuizState.answered = true;
+
+  const question = generalQuizState.questions[generalQuizState.questionIndex];
+  const isCorrect = selectedIndex === question.reponse;
+  if (isCorrect) generalQuizState.score++;
+
+  question.options.forEach((_, index) => {
+    const button = document.getElementById(`general-opt-${index}`);
+    button.disabled = true;
+    button.classList.remove('hover:bg-geo-cardLight');
+    if (index === question.reponse) {
+      button.classList.add('border-emerald-500', 'bg-emerald-500/15', 'text-emerald-200');
+    } else if (index === selectedIndex && !isCorrect) {
+      button.classList.add('border-rose-500', 'bg-rose-500/15', 'text-rose-200');
+    } else {
+      button.classList.add('opacity-50');
+    }
+  });
+
+  document.getElementById('general-explanation-text').innerHTML =
+    `<strong class="${isCorrect ? 'text-emerald-400' : 'text-rose-400'}">${isCorrect ? 'Exact !' : 'Pas tout à fait.'}</strong> ${question.explication}`;
+  document.getElementById('general-quiz-explanation').classList.remove('hidden');
+}
+
+function nextGeneralQuestion() {
+  generalQuizState.questionIndex++;
+  generalQuizState.answered = false;
+  renderGeneralQuiz();
+}
+
+function replayGeneralQuiz() {
+  startGeneralQuiz();
+}
+
+function closeGeneralQuiz() {
+  const modal = document.getElementById('general-quiz-modal');
+  modal.classList.add('hidden');
+  modal.classList.remove('flex');
+}
+
 function renderProgressIndicators() {
   const bars = document.getElementById('progress-bars');
   const dots = document.getElementById('vertical-dots');
@@ -514,27 +644,39 @@ function openLibrary() {
   const completed = getCompletedTopics();
   const list = document.getElementById('library-list');
 
-  list.innerHTML = SUJETS.map((s, idx) => {
-    const isDone = completed.includes(s.id);
-    const isCurrent = idx === currentTopicIndex;
-    return `
-      <button onclick="selectTopicFromLibrary(${idx})" class="w-full text-left p-4 rounded-2xl border transition flex items-start justify-between gap-3 ${isCurrent ? 'bg-geo-cardLight border-geo-amber/60' : 'bg-geo-bg border-slate-800 hover:border-slate-600'}">
+  list.innerHTML = `
+    <button onclick="startGeneralQuiz()" class="w-full text-left p-4 rounded-2xl border border-geo-blue/40 bg-gradient-to-r from-geo-blue/10 to-geo-card transition flex items-center justify-between gap-3 hover:border-geo-blue/70">
+      <div class="flex items-center gap-3">
+        <span class="w-10 h-10 shrink-0 rounded-xl bg-geo-blue/15 text-geo-blue flex items-center justify-center text-lg">⚡</span>
         <div>
-          <div class="flex items-center gap-2">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-geo-blue">${s.categorie}</span>
-            <span class="text-[11px] text-geo-muted">• Jour ${s.jour}</span>
+          <h3 class="text-sm font-bold text-geo-text">Quiz XP</h3>
+          <p class="text-[11px] text-geo-muted mt-1">5 questions mélangées • rejouable</p>
+        </div>
+      </div>
+      <span class="shrink-0 px-2.5 py-1 rounded-full bg-geo-blue/15 text-geo-blue text-[10px] font-bold">Jouer →</span>
+    </button>
+    ${SUJETS.map((s, idx) => {
+      const isDone = completed.includes(s.id);
+      const isCurrent = idx === currentTopicIndex;
+      return `
+        <button onclick="selectTopicFromLibrary(${idx})" class="w-full text-left p-4 rounded-2xl border transition flex items-start justify-between gap-3 ${isCurrent ? 'bg-geo-cardLight border-geo-amber/60' : 'bg-geo-bg border-slate-800 hover:border-slate-600'}">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-geo-blue">${s.categorie}</span>
+              <span class="text-[11px] text-geo-muted">• Jour ${s.jour}</span>
+            </div>
+            <h4 class="text-sm font-bold text-geo-text mt-1 leading-snug">${s.titre}</h4>
+            <p class="text-[11px] text-geo-muted mt-1">📍 ${s.localisation}</p>
           </div>
-          <h4 class="text-sm font-bold text-geo-text mt-1 leading-snug">${s.titre}</h4>
-          <p class="text-[11px] text-geo-muted mt-1">📍 ${s.localisation}</p>
-        </div>
-        <div class="shrink-0 mt-1">
-          ${isDone
-            ? '<span class="px-2 py-1 rounded-full bg-emerald-500/15 text-emerald-400 text-[10px] font-bold">✓ Lu</span>'
-            : '<span class="px-2 py-1 rounded-full bg-slate-800 text-geo-muted text-[10px] font-semibold">2 min</span>'}
-        </div>
-      </button>
-    `;
-  }).join('');
+          <div class="shrink-0 mt-1">
+            ${isDone
+              ? '<span class="px-2 py-1 rounded-full bg-emerald-500/15 text-emerald-400 text-[10px] font-bold">✓ Lu</span>'
+              : '<span class="px-2 py-1 rounded-full bg-slate-800 text-geo-muted text-[10px] font-semibold">2 min</span>'}
+          </div>
+        </button>
+      `;
+    }).join('')}
+  `;
 
   const modal = document.getElementById('library-modal');
   modal.classList.remove('hidden');
@@ -556,6 +698,9 @@ document.getElementById('open-library-btn').addEventListener('click', openLibrar
 document.getElementById('close-library-btn').addEventListener('click', closeLibrary);
 document.getElementById('library-modal').addEventListener('click', (e) => {
   if (e.target.id === 'library-modal') closeLibrary();
+});
+document.getElementById('general-quiz-modal').addEventListener('click', (e) => {
+  if (e.target.id === 'general-quiz-modal') closeGeneralQuiz();
 });
 
 function switchProfileTab(tab) {
@@ -751,14 +896,19 @@ function showToast(msg) {
 
 Object.assign(window, {
   answerQuestion,
+  answerGeneralQuestion,
   buyShopItem,
+  closeGeneralQuiz,
   closeProfile,
   nextQuestion,
+  nextGeneralQuestion,
   openLibrary,
   openShop,
+  replayGeneralQuiz,
   renderTopic,
   scrollToCard,
   selectTopicFromLibrary,
+  startGeneralQuiz,
   showToast,
   switchProfileTab,
   toggleHeroMapInteraction,

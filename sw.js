@@ -1,4 +1,4 @@
-const CACHE = 'geoscroll-v7';
+const CACHE = 'geoscroll-v8';
 const FILES = [
   './',
   './index.html',
@@ -9,6 +9,7 @@ const FILES = [
   './js/tailwind-config.js',
   './js/firebase.js',
   './js/data.js',
+  './js/quiz.js',
   './js/storage.js',
   './js/app.js',
   './icons/ethiopie-obelisque.svg',

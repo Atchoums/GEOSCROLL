@@ -49,6 +49,23 @@ class FrontendStructureTests(unittest.TestCase):
                     f"{module_path.name} imports missing asset: {imported_path}",
                 )
 
+    def test_topic_library_lists_general_quiz_as_a_separate_entry(self):
+        app = (ROOT / "js" / "app.js").read_text(encoding="utf-8")
+        library_renderer = re.search(
+            r"function openLibrary\(\) \{(.*?)\n\}", app, re.S
+        )
+
+        self.assertIsNotNone(library_renderer)
+        library_markup = library_renderer.group(1)
+        quiz_entry = library_markup.index('onclick="startGeneralQuiz()"')
+        topic_entries = library_markup.index("${SUJETS.map")
+        self.assertLess(quiz_entry, topic_entries)
+        self.assertIn(
+            '<h3 class="text-sm font-bold text-geo-text">Quiz XP</h3>',
+            library_markup,
+        )
+        self.assertIn("5 questions mélangées", library_markup)
+
     def test_shop_items_have_unique_monument_emblems_precached_for_offline_use(self):
         data_module = (ROOT / "js" / "data.js").read_text(encoding="utf-8")
         items = re.findall(
