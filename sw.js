@@ -13,16 +13,16 @@ const FILES = [
   './js/storage.js',
   './js/app.js',
   './icons/ethiopie-obelisque.svg',
-  './icons/egypte-pyramide.svg',
+  './icons/egypte-pyramide.png',
   './icons/singapour-mbs.svg',
   './icons/bresil-christ.svg',
-  './icons/russie-kremlin.svg',
-  './icons/inde-taj.svg',
+  './icons/russie-kremlin.png',
+  './icons/inde-taj.png',
   './icons/france-eiffel.png',
-  './icons/uk-bigben.svg',
-  './icons/japon-fuji.svg',
-  './icons/chine-muraille.svg',
-  './icons/usa-liberte.svg'
+  './icons/uk-bigben.png',
+  './icons/japon-fuji.png',
+  './icons/chine-muraille.png',
+  './icons/usa-liberte.png'
 ];
 
 self.addEventListener('install', (event) => {

@@ -75,6 +75,24 @@ class FrontendStructureTests(unittest.TestCase):
 
         emblem_paths = [path for _, path in items]
         self.assertEqual(len(set(emblem_paths)), len(emblem_paths))
+        png_emblems = {
+            item_id: path
+            for item_id, path in items
+            if path.endswith(".png")
+        }
+        self.assertEqual(
+            png_emblems,
+            {
+                "egypte-pyramide": "./icons/egypte-pyramide.png",
+                "russie-kremlin": "./icons/russie-kremlin.png",
+                "inde-taj": "./icons/inde-taj.png",
+                "france-eiffel": "./icons/france-eiffel.png",
+                "uk-bigben": "./icons/uk-bigben.png",
+                "japon-fuji": "./icons/japon-fuji.png",
+                "chine-muraille": "./icons/chine-muraille.png",
+                "usa-liberte": "./icons/usa-liberte.png",
+            },
+        )
         for emblem_path in emblem_paths:
             emblem = ROOT / emblem_path.removeprefix("./")
             self.assertTrue(emblem.is_file(), f"Missing emblem: {emblem_path}")
