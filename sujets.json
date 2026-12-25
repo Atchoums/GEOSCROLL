@@ -736,5 +736,87 @@
         "explication": "Environ 12 % du volume du commerce mondial transite par cette infrastructure."
       }
     ]
+  },
+  {
+    "id": "mer-de-chine-meridionale-poudriere-asiatique",
+    "jour": 10,
+    "categorie": "Sécurité",
+    "tempsLecture": "2 min",
+    "localisation": "Mer de Chine méridionale",
+    "map": {
+      "lat": 12.0,
+      "lng": 114.0,
+      "zoom": 5,
+      "label": "Mer de Chine méridionale"
+    },
+    "titre": "Mer de Chine méridionale : la poudrière maritime du XXIe siècle",
+    "resume": "Carrefour commercial mondial et zone de riches gisements d'hydrocarbures, cette mer est l'objet de revendications territoriales explosives entre Pékin et ses voisins.",
+    "contexte": {
+      "chiffre": "30%",
+      "legende": "Du commerce maritime mondial transit par cette zone.",
+      "details": "La mer de Chine méridionale est l'une des routes maritimes les plus fréquentées de la planète. Elle abrite également d'importantes réserves de pétrole et de gaz naturel, attisant les convoitises de nombreux États riverains."
+    },
+    "acteurs": [
+      {
+        "nom": "La Chine",
+        "role": "Revendique la quasi-totalité de la mer via la ligne en neuf traits et militarise des îlots artificiels."
+      },
+      {
+        "nom": "Les pays riverains (Vietnam, Philippines, etc.)",
+        "role": "contestent les prétentions chinoises et défendent leurs zones économiques exclusives."
+      },
+      {
+        "nom": "Les États-Unis",
+        "role": "Mènent des opérations de liberté de navigation pour contrer l'hégémonie chinoise dans la région."
+      }
+    ],
+    "enjeuDemain": {
+      "titre": "L'embrasement ou la liberté des mers",
+      "texte": "Un conflit armé dans cette zone paralyserait instantanément l'économie mondiale et redéfinirait l'équilibre des superpuissances dans la région Indo-Pacifique."
+    },
+    "pourAllerPlusLoin": [
+      {
+        "type": "Vidéo",
+        "titre": "Mer de Chine méridionale enjeux geopolitiques",
+        "url": "https://www.youtube.com/results?search_query=Mer+de+Chine+meridionale+enjeux+geopolitiques"
+      },
+      {
+        "type": "Article",
+        "titre": "Conflit en mer de Chine méridionale - Wikipédia",
+        "url": "https://fr.wikipedia.org/wiki/Conflit_en_mer_de_Chine_m%C3%A9ridionale"
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Quel pourcentage du commerce mondial transit par la mer de Chine méridionale ?",
+        "options": [
+          "10%",
+          "30%",
+          "60%"
+        ],
+        "reponse": 1,
+        "explication": "Environ 30 % du commerce maritime mondial passe par cette zone stratégique."
+      },
+      {
+        "question": "Comment la Chine matérialise-t-elle ses revendications maritimes ?",
+        "options": [
+          "Par la ligne en neuf traits",
+          "Par le traité de Genève",
+          "Par le méridien de Greenwich"
+        ],
+        "reponse": 0,
+        "explication": "La Chine s'appuie sur la 'ligne en neuf traits' pour revendiquer la quasi-totalité de la mer."
+      },
+      {
+        "question": "Quelle grande puissance mène des patrouilles de liberté de navigation ?",
+        "options": [
+          "La Russie",
+          "Les États-Unis",
+          "Le Royaume-Uni"
+        ],
+        "reponse": 1,
+        "explication": "Les États-Unis affirment régulièrement le droit international de navigation face aux revendications chinoises."
+      }
+    ]
   }
 ]
