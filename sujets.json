@@ -818,5 +818,87 @@
         "explication": "Les États-Unis affirment régulièrement le droit international de navigation face aux revendications chinoises."
       }
     ]
+  },
+  {
+    "id": "la-bataille-des-terres-rares-en-chine",
+    "jour": 11,
+    "categorie": "Ressources",
+    "tempsLecture": "2 min",
+    "localisation": "Mongolie-Intérieure, Chine",
+    "map": {
+      "lat": 40.6522,
+      "lng": 109.8222,
+      "zoom": 5,
+      "label": "Baotou, Chine"
+    },
+    "titre": "Terres rares en Chine : le monopole qui fait trembler le monde",
+    "resume": "La Chine détient le quasi-monopole de la production mondiale de terres rares, indispensables à la transition verte et aux technologies de pointe.",
+    "contexte": {
+      "chiffre": "70%",
+      "legende": "Part de la production mondiale de terres rares assurée par la Chine.",
+      "details": "Les terres rares sont un groupe de 17 métaux indispensables pour fabriquer des aimants permanents utilisés dans les éoliennes, les véhicules électriques et les missiles. Bien que présents partout sur Terre, leur raffinage est extrêmement polluant et technologiquement complexe, un domaine que la Chine a dominé sans partage au cours des trente dernières années."
+    },
+    "acteurs": [
+      {
+        "nom": "Pékin",
+        "role": "Utilise son quasi-monopole comme une arme géopolitique et commerciale en restreignant les exportations vers l'Occident."
+      },
+      {
+        "nom": "États-Unis et Union Européenne",
+        "role": "Cherchent désespérément à sécuriser de nouveaux approvisionnements et à relancer une industrie locale de raffinage pour réduire leur dépendance."
+      },
+      {
+        "nom": "Industries technologiques",
+        "role": "Subissent la volatilité des prix et redoutent les pénuries qui pourraient paralyser la production de batteries et de matériel militaire."
+      }
+    ],
+    "enjeuDemain": {
+      "titre": "L'indépendance technologique et énergétique",
+      "texte": "Alors que la demande mondiale en véhicules électriques explose, la diversification des sources d'approvisionnement et le développement du recyclage sont devenus des questions de sécurité nationale pour les puissances occidentales."
+    },
+    "pourAllerPlusLoin": [
+      {
+        "type": "Vidéo",
+        "titre": "Terres rares la guerre des métaux",
+        "url": "https://www.youtube.com/results?search_query=terres+rares+la+guerre+des+metaux"
+      },
+      {
+        "type": "Article",
+        "titre": "Métal rare sur Wikipédia",
+        "url": "https://fr.wikipedia.org/wiki/M%C3%A9tal_rare"
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Combien de métaux composent la famille des terres rares ?",
+        "options": [
+          "7 métaux",
+          "17 métaux",
+          "27 métaux"
+        ],
+        "reponse": 1,
+        "explication": "Les terres rares regroupent 17 éléments chimiques aux propriétés magnétiques et phosphorescentes uniques."
+      },
+      {
+        "question": "Quelle ville chinoise est considérée comme la capitale mondiale des terres rares ?",
+        "options": [
+          "Shanghai",
+          "Baotou",
+          "Shenzhen"
+        ],
+        "reponse": 1,
+        "explication": "Située en Mongolie-Intérieure, la ville de Baotou abrite les plus grandes réserves et usines de transformation de terres rares au monde."
+      },
+      {
+        "question": "Pourquoi le raffinage des terres rares est-il si problématique ?",
+        "options": [
+          "Il nécessite de l'or",
+          "Il est hautement polluant et toxique",
+          "Il ne peut se faire que dans l'espace"
+        ],
+        "reponse": 1,
+        "explication": "Le processus de séparation chimique utilise des acides puissants et génère des déchets radioactifs et toxiques importants."
+      }
+    ]
   }
 ]
